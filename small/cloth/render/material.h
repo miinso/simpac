@@ -61,9 +61,26 @@ inline unsigned int load(const std::string& path) {
 
 } // namespace texture_cache
 
+} // namespace cloth
+
+// render mode opt-in tags. add to a Body entity to enable that
+// rendering pass for its triangles. multiple tags compose
+// (RenderTextured + RenderStrain = textured base + strain overlay).
+//
+// untagged triangles (no BelongsTo) are handled by the default
+// debug pass.
+struct RenderTextured {};
+struct RenderStrain {};
+struct RenderWireframe {};
+
+namespace cloth {
+
 struct material {
     material(flecs::world& ecs) {
         Material::meta(ecs);
+        ecs.component<RenderTextured>();
+        ecs.component<RenderStrain>();
+        ecs.component<RenderWireframe>();
 
         // resolve albedo_tex from albedo_path on add/set.
         ecs.observer<Material>()
