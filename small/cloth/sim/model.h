@@ -42,6 +42,7 @@ struct Model {
     Eigen::VectorXr tri_mu;              // [tri_count]
     Eigen::VectorXr tri_lambda;          // [tri_count]
     Eigen::VectorXr tri_thickness;       // [tri_count]
+    std::vector<float> tri_uvs;          // [tri_count * 6]: u0,v0,u1,v1,u2,v2
 
     // edges (bending)
     std::vector<int> edge_indices;       // [edge_count * 4]: o0, o1, v1, v2
@@ -78,6 +79,7 @@ struct ModelBuilder {
     std::vector<Real> tri_mu;
     std::vector<Real> tri_lambda;
     std::vector<Real> tri_thickness;
+    std::vector<float> tri_uvs;          // 6 per triangle
 
     std::vector<int> edge_indices;
     std::vector<Real> edge_rest_angle;
@@ -149,7 +151,8 @@ struct ModelBuilder {
     void add_triangle(int i, int j, int k,
                       const Eigen::Matrix2r& dm_inv, Real area,
                       Real mu, Real lam,
-                      Real thickness = 1) {
+                      Real thickness = 1,
+                      const float* uv = nullptr) {
         tri_indices.push_back(i);
         tri_indices.push_back(j);
         tri_indices.push_back(k);
@@ -158,6 +161,7 @@ struct ModelBuilder {
         tri_mu.push_back(mu);
         tri_lambda.push_back(lam);
         tri_thickness.push_back(thickness);
+        for (int c = 0; c < 6; c++) tri_uvs.push_back(uv ? uv[c] : 0.0f);
     }
 
     void add_edge(int o0, int o1, int v1, int v2,
@@ -215,6 +219,7 @@ struct ModelBuilder {
         // triangles
         m.tri_indices = tri_indices;
         m.tri_poses = tri_poses;
+        m.tri_uvs = tri_uvs;
         if (nt > 0) {
             m.tri_areas = Eigen::Map<const Eigen::VectorXr>(tri_areas.data(), nt);
             m.tri_mu = Eigen::Map<const Eigen::VectorXr>(tri_mu.data(), nt);

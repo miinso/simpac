@@ -70,7 +70,7 @@ struct Bridge {
 
                 mb.add_triangle(it0->second, it1->second, it2->second,
                                 tri.dm_inv, tri.area,
-                                tri.mu, tri.lambda, tri.thickness);
+                                tri.mu, tri.lambda, tri.thickness, tri.uv);
 
                 flecs::entity body = te.target<BelongsTo>();
                 tri_body.push_back(body ? body.id() : 0);
