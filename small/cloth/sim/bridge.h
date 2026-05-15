@@ -46,9 +46,13 @@ struct Bridge {
                               spring.stiffness, spring.damping, spring.rest_length);
             });
 
+        // tri_body[i] = body entity id for triangle i (0 if untagged)
+        // local to build, used by per-body hinge auto-gen below.
+        std::vector<uint64_t> tri_body;
+
         world.query_builder<Triangle>()
             .build()
-            .each([&](flecs::entity, Triangle& tri) {
+            .each([&](flecs::entity te, Triangle& tri) {
                 auto it0 = entity_to_index.find(tri.v0.id());
                 auto it1 = entity_to_index.find(tri.v1.id());
                 auto it2 = entity_to_index.find(tri.v2.id());
@@ -56,8 +60,6 @@ struct Bridge {
                     it1 == entity_to_index.end() ||
                     it2 == entity_to_index.end()) return;
 
-                // first build: capture rest pose from current positions, cache on the component.
-                // subsequent builds reuse the cached values so the rest pose isn't tracking deformation.
                 if (tri.dm_inv.isZero()) {
                     ModelBuilder::compute_triangle_pose(
                         mb.particle_q[it0->second],
@@ -69,6 +71,9 @@ struct Bridge {
                 mb.add_triangle(it0->second, it1->second, it2->second,
                                 tri.dm_inv, tri.area,
                                 tri.mu, tri.lambda, tri.thickness);
+
+                flecs::entity body = te.target<BelongsTo>();
+                tri_body.push_back(body ? body.id() : 0);
             });
 
         // hinges: explicit entities take priority, auto-generate from triangle adjacency if none
@@ -102,22 +107,39 @@ struct Bridge {
                 hinge_count++;
             });
 
-        // auto-generate from triangle adjacency if no explicit hinges
+        // auto-generate from triangle adjacency if no explicit hinges.
+        // group triangles by body, run adjacency within each group, so we
+        // never create a hinge across body boundaries.
         if (hinge_count == 0 && !mb.tri_indices.empty()) {
             const Real k_bend = default_bending_stiffness;
-            auto edges = build_adjacency(mb.tri_indices.data(),
-                                         (int)mb.tri_indices.size() / 3);
-            for (const auto& e : edges) {
-                if (e.f1 == -1) continue; // skip boundary edges
+            const int tri_count = (int)mb.tri_indices.size() / 3;
 
-                bending::Eval ev;
-                Real rest = 0;
-                if (bending::eval(mb.particle_q[e.o0], mb.particle_q[e.o1],
-                                  mb.particle_q[e.v0], mb.particle_q[e.v1], ev)) {
-                    rest = ev.angle;
+            std::unordered_map<uint64_t, std::vector<int>> by_body;
+            for (int t = 0; t < tri_count; t++) by_body[tri_body[t]].push_back(t);
+
+            for (auto& [body_id, tris] : by_body) {
+                // remap into per-body local triangle list
+                std::vector<int> local_tri_indices;
+                local_tri_indices.reserve(tris.size() * 3);
+                for (int t : tris) {
+                    local_tri_indices.push_back(mb.tri_indices[t * 3]);
+                    local_tri_indices.push_back(mb.tri_indices[t * 3 + 1]);
+                    local_tri_indices.push_back(mb.tri_indices[t * 3 + 2]);
                 }
 
-                mb.add_edge(e.o0, e.o1, e.v0, e.v1, rest, k_bend, 0);
+                auto edges = build_adjacency(local_tri_indices.data(),
+                                             (int)local_tri_indices.size() / 3);
+                for (const auto& e : edges) {
+                    if (e.f1 == -1) continue;
+
+                    bending::Eval ev;
+                    Real rest = 0;
+                    if (bending::eval(mb.particle_q[e.o0], mb.particle_q[e.o1],
+                                      mb.particle_q[e.v0], mb.particle_q[e.v1], ev)) {
+                        rest = ev.angle;
+                    }
+                    mb.add_edge(e.o0, e.o1, e.v0, e.v1, rest, k_bend, 0);
+                }
             }
         }
 
