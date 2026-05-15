@@ -56,6 +56,7 @@ struct Triangle {
     Real thickness = 1;
     Real mu = 0;
     Real lambda = 0;
+    float uv[6] = {0, 0, 0, 0, 0, 0};  // u0,v0, u1,v1, u2,v2
 
     static void meta(flecs::world& ecs) {
         ecs.component<Triangle>()
@@ -64,7 +65,8 @@ struct Triangle {
             .member("v2", &Triangle::v2)
             .member("thickness", &Triangle::thickness)
             .member("mu", &Triangle::mu)
-            .member("lambda", &Triangle::lambda);
+            .member("lambda", &Triangle::lambda)
+            .member<float>("uv", 6);
     }
 };
 
