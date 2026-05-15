@@ -3,6 +3,7 @@
 #include "components.h"
 #include "draw.h"
 #include "gpu.h"
+#include "material.h"
 
 namespace cloth {
 

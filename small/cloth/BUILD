@@ -31,6 +31,7 @@ cc_library(
         "math/spring.h",
         "render/render.h",
         "render/components.h",
+        "render/material.h",
         "render/draw.h",
         "render/gpu.h",
         "interaction/interaction.h",
