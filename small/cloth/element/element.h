@@ -4,6 +4,12 @@
 
 struct Constraint {};
 
+// relationship: element belongs to a body entity.
+// usage: triangle.add(BelongsTo, body_e) or (BelongsTo, body) in .flecs.
+// target should have Body tag (not enforced).
+// registered with DontFragment -> sparse storage, no archetype per body.
+struct BelongsTo {};
+
 struct DistanceConstraint {
     flecs::entity v0;
     flecs::entity v1;
@@ -86,6 +92,7 @@ namespace cloth {
 struct element {
     element(flecs::world& ecs) {
         ecs.component<Constraint>();
+        ecs.component<BelongsTo>().add(flecs::DontFragment);
         DistanceConstraint::meta(ecs);
         Spring::meta(ecs);
         Triangle::meta(ecs);
