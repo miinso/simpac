@@ -2,6 +2,7 @@
 
 #include "../bridge/bridge.h"
 #include "../interaction/components.h"
+#include "material.h"
 #include "graphics.h"
 
 #include <raylib.h>
@@ -316,6 +317,114 @@ inline void draw_triangles_gpu(const TriangleRenderer& gpu) {
 
     rlDisableVertexBuffer();
     rlDisableVertexArray();
+    glEnable(GL_CULL_FACE);
+    rlDisableShader();
+}
+
+namespace detail {
+
+inline void setup_textured_attribs(int stride) {
+    // a_p0 (loc 0), a_p1 (1), a_p2 (2): 3 floats each
+    for (int i = 0; i < 3; i++) {
+        rlEnableVertexAttribute(i);
+        rlSetVertexAttribute(i, 3, RL_FLOAT, false, stride, i * 3 * sizeof(float));
+        rlSetVertexAttributeDivisor(i, 1);
+    }
+    // a_uv0 (3), a_uv1 (4), a_uv2 (5): 2 floats each
+    for (int i = 0; i < 3; i++) {
+        rlEnableVertexAttribute(3 + i);
+        rlSetVertexAttribute(3 + i, 2, RL_FLOAT, false, stride,
+                             (9 + i * 2) * sizeof(float));
+        rlSetVertexAttributeDivisor(3 + i, 1);
+    }
+    // a_flags (loc 6): 1 float
+    rlEnableVertexAttribute(6);
+    rlSetVertexAttribute(6, 1, RL_FLOAT, false, stride, 16 * sizeof(float));
+    rlSetVertexAttributeDivisor(6, 1);
+}
+
+} // namespace detail
+
+// textured triangle renderer.
+// queries triangles with (BelongsTo, *) where body has RenderTextured.
+// each body owns its own VBO/VAO so per-body texture binding works under
+// GLES3 (no glDrawArraysInstancedBaseInstance available).
+inline void draw_textured_triangles_gpu(flecs::world& ecs, TexturedTriangleRenderer& gpu) {
+    if (gpu.shader_id == 0) return;
+
+    auto q = ecs.query_builder<const Triangle>()
+        .with<BelongsTo>(flecs::Wildcard)
+        .build();
+
+    Matrix viewproj = MatrixMultiply(rlGetMatrixModelview(), rlGetMatrixProjection());
+    rlEnableShader(gpu.shader_id);
+    rlSetUniformMatrix(gpu.u_viewproj_loc, viewproj);
+    glDisable(GL_CULL_FACE);
+
+    constexpr int FPI = TexturedTriangleRenderer::FLOATS_PER_INSTANCE;
+    constexpr int stride = FPI * sizeof(float);
+
+    // collect triangles per body
+    std::unordered_map<uint64_t, std::vector<const Triangle*>> by_body;
+    q.run([&](flecs::iter& it) {
+        while (it.next()) {
+            flecs::entity body = ecs.entity(it.pair(1).second());
+            if (!body || !body.has<RenderTextured>()) continue;
+            auto tris = it.field<const Triangle>(0);
+            auto& bucket = by_body[body.id()];
+            for (auto i : it) bucket.push_back(&tris[i]);
+        }
+    });
+
+    for (auto& [body_id, tris] : by_body) {
+        flecs::entity body = ecs.entity(body_id);
+        const cloth::Material* mat = body.try_get<cloth::Material>();
+        if (!mat || mat->albedo_tex == 0) continue;
+
+        // pack
+        const int n = (int)tris.size();
+        gpu.staging.resize(n * FPI);
+        int c = 0;
+        for (const Triangle* tri : tris) {
+            const auto& p0 = tri->v0.get<Position>();
+            const auto& p1 = tri->v1.get<Position>();
+            const auto& p2 = tri->v2.get<Position>();
+            gpu.staging[c++] = p0.x; gpu.staging[c++] = p0.y; gpu.staging[c++] = p0.z;
+            gpu.staging[c++] = p1.x; gpu.staging[c++] = p1.y; gpu.staging[c++] = p1.z;
+            gpu.staging[c++] = p2.x; gpu.staging[c++] = p2.y; gpu.staging[c++] = p2.z;
+            for (int k = 0; k < 6; k++) gpu.staging[c++] = tri->uv[k];
+            gpu.staging[c++] = 0.0f;
+        }
+
+        // ensure per-body batch state
+        auto& batch = gpu.batches[body_id];
+        if (batch.allocated != n) {
+            if (batch.vao) rlUnloadVertexArray(batch.vao);
+            if (batch.vbo) rlUnloadVertexBuffer(batch.vbo);
+            batch.vao = rlLoadVertexArray();
+            rlEnableVertexArray(batch.vao);
+            batch.vbo = rlLoadVertexBuffer(nullptr, n * stride, true);
+            detail::setup_textured_attribs(stride);
+            rlDisableVertexArray();
+            batch.allocated = n;
+        }
+        rlUpdateVertexBuffer(batch.vbo, gpu.staging.data(), n * stride, 0);
+
+        // bind material and draw
+        rlActiveTextureSlot(0);
+        rlEnableTexture(mat->albedo_tex);
+        int slot = 0;
+        rlSetUniform(gpu.u_albedo_loc, &slot, SHADER_UNIFORM_INT, 1);
+        rlSetUniform(gpu.u_tint_loc, mat->tint.data(), SHADER_UNIFORM_VEC4, 1);
+
+        rlEnableVertexArray(batch.vao);
+        rlEnableVertexBuffer(batch.vbo);
+        detail::draw_arrays_instanced(GL_TRIANGLES, 0, 3, n);
+        rlDisableVertexBuffer();
+        rlDisableVertexArray();
+        rlDisableTexture();
+    }
+
     glEnable(GL_CULL_FACE);
     rlDisableShader();
 }

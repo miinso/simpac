@@ -17,6 +17,8 @@
 #include "par_shapes.h"
 
 #include <vector>
+#include <unordered_map>
+#include <cstdint>
 
 struct SpringRenderer {
     static constexpr int FLOATS_PER_INSTANCE = 7;
@@ -58,6 +60,29 @@ struct ParticleRenderer {
 
     flecs::query<const Position, const Mass, const ParticleState> position_query;
     std::vector<float> staging_buffer;
+};
+
+// textured cloth renderer. one instance = one triangle (3 verts, 6 uvs, flags).
+// per-body draw call: each body with RenderTextured gets its own VBO,
+// allowing per-body Material texture binding without GLES3-incompatible
+// glDrawArraysInstancedBaseInstance.
+struct TexturedTriangleRenderer {
+    // p0(3) p1(3) p2(3) uv0(2) uv1(2) uv2(2) flags(1) = 17 floats
+    static constexpr int FLOATS_PER_INSTANCE = 17;
+
+    unsigned int shader_id = 0;
+    int u_viewproj_loc = -1;
+    int u_albedo_loc = -1;
+    int u_tint_loc = -1;
+
+    // per-body VBO state (lazy allocated when body's triangle count changes)
+    struct BodyBatch {
+        unsigned int vao = 0;
+        unsigned int vbo = 0;
+        int allocated = 0;        // triangle count last allocated
+    };
+    std::unordered_map<uint64_t, BodyBatch> batches;
+    std::vector<float> staging;   // reused per-body during upload
 };
 
 struct TriangleRenderer {
@@ -201,4 +226,25 @@ inline void shutdown_triangle_renderer(TriangleRenderer& gpu) {
     if (gpu.wf_shader_id) UnloadShader({gpu.wf_shader_id});
     if (gpu.instance_vbo) rlUnloadVertexBuffer(gpu.instance_vbo);
     if (gpu.vao) rlUnloadVertexArray(gpu.vao);
+}
+
+inline void init_textured_triangle_renderer(flecs::world world, TexturedTriangleRenderer& gpu) {
+    Shader shader = LoadShader(
+        graphics::npath("resources/shaders/glsl300es/triangle_textured.vs").c_str(),
+        graphics::npath("resources/shaders/glsl300es/triangle_textured.fs").c_str());
+    if (IsShaderValid(shader)) {
+        gpu.shader_id = shader.id;
+        gpu.u_viewproj_loc = GetShaderLocation(shader, "u_viewproj");
+        gpu.u_albedo_loc = GetShaderLocation(shader, "u_albedo");
+        gpu.u_tint_loc = GetShaderLocation(shader, "u_tint");
+    }
+}
+
+inline void shutdown_textured_triangle_renderer(TexturedTriangleRenderer& gpu) {
+    if (gpu.shader_id) UnloadShader({gpu.shader_id});
+    for (auto& [_, b] : gpu.batches) {
+        if (b.vbo) rlUnloadVertexBuffer(b.vbo);
+        if (b.vao) rlUnloadVertexArray(b.vao);
+    }
+    gpu.batches.clear();
 }
