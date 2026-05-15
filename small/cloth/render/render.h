@@ -36,9 +36,19 @@ struct render {
             })
             .add(flecs::Singleton);
 
+        ecs.component<TexturedTriangleRenderer>()
+            .on_set([](flecs::entity e, TexturedTriangleRenderer& r) {
+                init_textured_triangle_renderer(e.world(), r);
+            })
+            .on_remove([](flecs::entity, TexturedTriangleRenderer& r) {
+                shutdown_textured_triangle_renderer(r);
+            })
+            .add(flecs::Singleton);
+
         ecs.set<SpringRenderer>({});
         ecs.set<ParticleRenderer>({});
         ecs.set<TriangleRenderer>({});
+        ecs.set<TexturedTriangleRenderer>({});
 
         ecs.system<Spring>("DrawSpringsCPU")
             .kind(graphics::OnRender)
@@ -91,6 +101,14 @@ struct render {
             .run([](flecs::iter& it) {
                 auto& ctx = it.world().get_mut<TriangleRenderer>();
                 gpu::draw_triangles_gpu(ctx);
+            }).disable(0);
+
+        ecs.system("DrawTexturedTrianglesGPU")
+            .kind(graphics::OnRender)
+            .run([](flecs::iter& it) {
+                auto world = it.world();
+                auto& ctx = world.get_mut<TexturedTriangleRenderer>();
+                gpu::draw_textured_triangles_gpu(world, ctx);
             }).disable(0);
 
         ecs.system("DrawTimingInfo")
