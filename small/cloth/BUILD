@@ -19,6 +19,7 @@ cc_library(
     name = "sim",
     srcs = [
         "particle/particle.h",
+        "body/body.h",
         "element/element.h",
         "bridge/bridge.h",
         "sim/model.h",
