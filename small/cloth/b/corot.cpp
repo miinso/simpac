@@ -85,6 +85,7 @@ inline void assemble_tri_force(flecs::iter& it) {
     }
 }
 
+// we can do `assemble_tri_force_and_stiffness` to save some bucks of course
 inline void assemble_tri_stiffness(flecs::iter& it) {
     const Real h2 = it.delta_time() * it.delta_time();
     for (int t = 0; t < sim::model.tri_count; t++) {

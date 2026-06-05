@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <type_traits>
 
+// TODO: move to cloth/common.h so other cloth files don't depend on particle.h
 template <typename Derived>
 using vec3 = engine::vec3<Derived, Real>;
 
@@ -85,7 +86,7 @@ struct IsPinned {};
 struct Particle {};
 
 namespace sim {
-inline bool model_dirty = true;
+inline bool model_dirty = true; // TODO: flecs singleton component
 }
 
 namespace cloth {

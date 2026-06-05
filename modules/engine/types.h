@@ -145,8 +145,8 @@ struct vec3d : engine::vec3<vec3d, double> {
 struct vec3r : engine::vec3<vec3r, Real> {
     using engine::vec3<vec3r, Real>::vec3;
     vec3r(const Vector3& v)
-        : engine::vec3<vec3r, Real>((Real)v.x, (Real)v.y, (Real)v.z) {}
-    operator Vector3() const { return Vector3{(float)x, (float)y, (float)z}; }
+        : engine::vec3<vec3r, Real>((Real)v.x, (Real)v.y, (Real)v.z) {} // TODO: static_cast (EC++27)
+    operator Vector3() const { return Vector3{(float)x, (float)y, (float)z}; } // TODO: explicit (MEC++5) + static_cast (EC++27)
 };
 
 struct vec4f : engine::vec4<vec4f, float> {
@@ -162,8 +162,8 @@ struct vec4d : engine::vec4<vec4d, double> {
 struct vec4r : engine::vec4<vec4r, Real> {
     using engine::vec4<vec4r, Real>::vec4;
     vec4r(const Vector4& v)
-        : engine::vec4<vec4r, Real>((Real)v.x, (Real)v.y, (Real)v.z, (Real)v.w) {}
-    operator Vector4() const { return Vector4{(float)x, (float)y, (float)z, (float)w}; }
+        : engine::vec4<vec4r, Real>((Real)v.x, (Real)v.y, (Real)v.z, (Real)v.w) {} // TODO: static_cast (EC++27)
+    operator Vector4() const { return Vector4{(float)x, (float)y, (float)z, (float)w}; } // TODO: explicit + static_cast
 };
 
 struct quatf : engine::vec4<quatf, float> {
@@ -180,6 +180,6 @@ struct quatf : engine::vec4<quatf, float> {
 
 struct Position : engine::vec3<Position, Real> {
     using engine::vec3<Position, Real>::vec3;
-    Position(const Vector3& v) : engine::vec3<Position, Real>((Real)v.x, (Real)v.y, (Real)v.z) {}
-    operator Vector3() const { return Vector3{(float)x, (float)y, (float)z}; }
+    Position(const Vector3& v) : engine::vec3<Position, Real>((Real)v.x, (Real)v.y, (Real)v.z) {} // TODO: static_cast
+    operator Vector3() const { return Vector3{(float)x, (float)y, (float)z}; } // TODO: explicit + static_cast
 };

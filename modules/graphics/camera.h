@@ -18,13 +18,14 @@ namespace graphics {
 // ============================================================================
 
 namespace detail {
-    inline Camera3D raylib_camera{};
+    inline Camera3D raylib_camera{}; // TODO: move to flecs singleton when Graphics module lands (EC++22)
 }
 
 // ============================================================================
 // Conversion helpers
 // ============================================================================
 
+// TODO: use implicit operator Vector3() instead of manual copy -- verified it builds
 inline Camera3D to_raylib(const Position& pos, const Camera& cam) {
     Camera3D rc{};
     rc.position = {pos.x, pos.y, pos.z};
@@ -115,6 +116,7 @@ inline void update_camera_controls(Position& pos, Camera& cam) {
 // ============================================================================
 
 // Get the synced raylib camera (updated each frame from active Camera)
+// TODO: wrap in class for proper const overload (EC++3)
 [[nodiscard]] inline Camera3D& get_raylib_camera() {
     return detail::raylib_camera;
 }

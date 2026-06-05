@@ -18,7 +18,7 @@ struct Camera {
     float rotation_speed = 0.2f;
     float zoom_speed = 1.0f;
 
-    // runtime touch tracking (not serialized)
+    // runtime touch tracking (not serialized) -- TODO: split to CameraInput component
     float prev_touch_x = 0, prev_touch_y = 0;
     int prev_touch_count = 0;
     bool was_touching = false;
@@ -28,7 +28,7 @@ struct ActiveCamera {};
 
 struct color4f : engine::vec4<color4f, Real> {
     using Base = engine::vec4<color4f, Real>;
-    color4f() : Base((Real)1.0, (Real)1.0, (Real)1.0, (Real)1.0) {}
+    color4f() : Base((Real)1.0, (Real)1.0, (Real)1.0, (Real)1.0) {} // TODO: just 1.0f, no cast needed
     color4f(float r_, float g_, float b_, float a_)
         : Base((Real)r_, (Real)g_, (Real)b_, (Real)a_) {}
     using Base::vec4;
@@ -52,7 +52,7 @@ struct color4f : engine::vec4<color4f, Real> {
 }
 
 [[nodiscard]] inline Color to_color(const color4f& color) {
-    auto to_byte = [](Real v) -> unsigned char {
+    auto to_byte = [](Real v) -> unsigned char { // TODO: std::clamp + static_cast (EC++27, ESTL32)
         Real clamped = v < (Real)0 ? (Real)0 : (v > (Real)1 ? (Real)1 : v);
         return (unsigned char)(clamped * 255.0f);
     };

@@ -10,7 +10,7 @@
 #endif
 
 
-inline constexpr const char* GLSL_VERSION = "300es";
+inline constexpr const char* GLSL_VERSION = "300es"; // TODO: const redundant w/ constexpr (EMC++3)
 
 #include "input.h"
 
@@ -75,6 +75,7 @@ namespace detail {
 
 // initialize graphics module with flecs world.
 // sets up rendering phases and core systems
+// TODO: merge to single decl w/ default arg (WindowConfig config = {})
 void init(flecs::world& world);
 void init(flecs::world& world, const WindowConfig& config);
 
@@ -108,7 +109,7 @@ inline void emit_worker_event(const char* name, const char* payload) {
         postMessage({ type: 'event', payload: { name: eventName, data } });
     }, safe_name, safe_payload);
 #else
-    (void)name;
+    (void)name;    // TODO: [[maybe_unused]]? or wrap whole thing in #ifdef (EMC++12)
     (void)payload;
 #endif
 }

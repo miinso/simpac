@@ -11,7 +11,7 @@ struct Eval {
     Real tr;
 };
 
-inline bool eval(const Eigen::Vector3r& x0,
+inline bool eval(const Eigen::Vector3r& x0, // TODO: [[nodiscard]] (EC++18)
                  const Eigen::Vector3r& x1,
                  const Eigen::Vector3r& x2,
                  const Eigen::Matrix2r& dm_inv,

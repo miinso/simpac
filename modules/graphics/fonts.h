@@ -17,7 +17,7 @@ inline Font font_tiny = {0};
     return (detail::font_tiny.texture.id > 0) ? detail::font_tiny : get();
 }
 
-void load_from_resources();
+void load_from_resources(); // TODO: RAII? no -- raylib resource lifecycle tied to window (EC++13)
 void unload();
 
 } // namespace graphics::fonts

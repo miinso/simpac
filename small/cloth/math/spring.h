@@ -13,7 +13,7 @@ struct Eval {
     Real rel_vel;
 };
 
-inline bool eval(const Eigen::Vector3r& x_a,
+inline bool eval(const Eigen::Vector3r& x_a, // TODO: [[nodiscard]] (EC++18)
                  const Eigen::Vector3r& x_b,
                  const Eigen::Vector3r& v_a,
                  const Eigen::Vector3r& v_b,

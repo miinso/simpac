@@ -6,6 +6,7 @@ namespace graphics::fonts {
 
 namespace {
 
+// TODO: scope guard for cleanup chain (EC++13)
 Font load_font_grid(const char* path,
                     int cell_w,
                     int cell_h,
