@@ -4,7 +4,7 @@
 
 namespace graphics::input {
     // when true, camera/input consumers should ignore left-mouse drag this frame.
-    inline bool capture_mouse_left = false;
+    inline bool capture_mouse_left = false; // TODO: flecs singleton component
 }
 
 // cursor control on WASM (OffscreenCanvas can't access DOM cursor styles)

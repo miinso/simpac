@@ -65,7 +65,7 @@ inline bool eval(const Eigen::Vector3r& v0, const Eigen::Vector3r& v1,
 inline Real energy(Real stiffness, Real rest_angle, const Eval& e) {
     const Real diff = e.angle - rest_angle;
     const Real weight = e.len * e.len / e.area;
-    return 0.5f * stiffness * weight * diff * diff;
+    return 0.5f * stiffness * weight * diff * diff; // NOTE: 0.5f intentional, breaks if Real != float
 }
 
 inline void grad(Real stiffness, Real rest_angle, const Eval& e,

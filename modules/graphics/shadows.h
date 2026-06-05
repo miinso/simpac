@@ -10,6 +10,7 @@
 namespace graphics {
 
 // shadow map state for directional + spot lights
+// NOTE: lifecycle via flecs on_set/on_remove in graphics.cpp (EC++13)
 struct ShadowRenderer {
     unsigned int fbo = 0;
     unsigned int depth_tex = 0;
