@@ -1,6 +1,6 @@
 # rbmini2/BUILD
 load("@emsdk//emscripten_toolchain:wasm_rules.bzl", "wasm_cc_binary")
-load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
 
 cc_library(
     name = "core",
@@ -264,7 +264,7 @@ wasm_cc_binary(
         # "index.wasm",
         "app1.data",
     ],
-    simd = True,
+    simd = "simd128",
     # standalone = False,
     tags = ["wasm"],
     # threads = "off",

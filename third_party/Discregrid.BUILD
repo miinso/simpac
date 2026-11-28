@@ -1,3 +1,5 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+
 # BUILD file
 cc_library(
     name = "Discregrid",

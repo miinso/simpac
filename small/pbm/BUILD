@@ -142,7 +142,7 @@ wasm_cc_binary(
     cc_target = ":boids",
     outputs = [
     ],
-    simd = True,
+    simd = "simd128",
     tags = ["wasm"],
     threads = "emscripten",
 )

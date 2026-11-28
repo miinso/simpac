@@ -1,3 +1,5 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
 # APIs: gl=3.3, gles2=3.0
 # Profile: core
 cc_library(

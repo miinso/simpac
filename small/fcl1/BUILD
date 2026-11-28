@@ -16,7 +16,7 @@ source_file_name_list = glob(["*.cpp"], allow_empty = True)
             "@raylib",
             "@fcl",
             "@eigen",
-            "@googletest//:gtest_main",
+            "@googletest//:gtest",
         ],
     )
     for source_file_name in source_file_name_list
