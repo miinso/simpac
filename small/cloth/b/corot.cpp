@@ -367,7 +367,7 @@ int main() {
     ecs.import<cloth::interaction>();
     ecs.import<cloth::corot_implicit>();
 
-    sim::load_scene(ecs, "assets/hinge.flecs");
+    sim::load_scene(ecs, "assets/corot.flecs");
 
     ecs.app()
         .enable_rest()

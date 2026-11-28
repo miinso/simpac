@@ -6,7 +6,7 @@ Config.Scene {
   dt { f32: { 1 / 60 } }
   gravity { vec3r: { x: 0, y: -9.81, z: 0 } }
   paused { bool: { false } }
-  default_dihedral_bending_stiffness { f32: { 0.0 } }
+  default_dihedral_bending_stiffness { f32: { 10.0 } }
 }
 
 Config.Solver {
@@ -14,11 +14,11 @@ Config.Solver {
   cg_tolerance { f32: { 0.00001 } }
 }
 
-const width = 20
-const height = 20
+const width = 50
+const height = 50
 const spacing = 0.9
 const mass = 1.0
-const mu = 100000.0
+const mu = 800000.0
 const lam = 100000.0
 const thick = 0.01
 const start_x = -($width - 1) * $spacing * 0.5

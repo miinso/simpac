@@ -6,7 +6,7 @@ cc_library(
         "@platforms//os:macos": ["lib/libraylib.a"],  # universal
         "@platforms//os:windows": ["lib/raylib.lib"],  # "@platforms//cpu:x86_64", TODO: mingw support
         "@platforms//os:linux": ["lib/libraylib.a"],  # "@platforms//cpu:x86_64",
-        "@platforms//os:emscripten": ["lib/libraylib.a"],  # "@platforms//cpu:wasm32",
+        "@platforms//os:emscripten": ["lib/libraylib.web.a"],  # "@platforms//cpu:wasm32", 6.0 ships as .web.a not .a
     }),
     hdrs = glob(["include/*.h"]),
     includes = ["include"],
