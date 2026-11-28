@@ -337,9 +337,9 @@ inline void setup_textured_attribs(int stride) {
                              (9 + i * 2) * sizeof(float));
         rlSetVertexAttributeDivisor(3 + i, 1);
     }
-    // a_flags (loc 6): 1 float
+    // a_flags (loc 6): 1 float at offset 15 floats
     rlEnableVertexAttribute(6);
-    rlSetVertexAttribute(6, 1, RL_FLOAT, false, stride, 16 * sizeof(float));
+    rlSetVertexAttribute(6, 1, RL_FLOAT, false, stride, 15 * sizeof(float));
     rlSetVertexAttributeDivisor(6, 1);
 }
 
