@@ -193,7 +193,7 @@ wasm_cc_binary(
         "mt.js",
         "mt.wasm",
     ],
-    simd = True,  # this sets `-msimd128`, so flag this if you provided any of the intrinsic flags (or provide `-msimd128` to copt yourself)
+    simd = "simd128",  # this sets `-msimd128`, so flag this if you provided any of the intrinsic flags (or provide `-msimd128` to copt yourself)
     # emcc: error: passing any of -msse, -msse2, -msse3, -mssse3, -msse4.1, -msse4.2, -msse4, -mavx, -mavx2, -mfpu=neon flags also requires passing -msimd128 (or -mrelaxed-simd)!
     tags = ["wasm"],
     threads = "emscripten",

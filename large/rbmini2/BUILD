@@ -264,7 +264,7 @@ wasm_cc_binary(
         # "index.wasm",
         "app1.data",
     ],
-    simd = True,
+    simd = "simd128",
     # standalone = False,
     tags = ["wasm"],
     # threads = "off",

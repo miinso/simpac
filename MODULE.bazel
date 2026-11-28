@@ -37,7 +37,7 @@ git_override(
 ##
 # emcc
 ##
-bazel_dep(name = "emsdk", version = "4.0.17")
+bazel_dep(name = "emsdk", version = "7.0.1")
 
 # bring your own or.. comment this `local_path_override` block and uncomment
 # the `git_override` below.
