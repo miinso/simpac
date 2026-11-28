@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795861649374,
+  "lastUpdate": 1795874742584,
   "repoUrl": "https://github.com/miinso/simpac",
   "entries": {
     "cloth-implicit-euler": [
@@ -1092,6 +1092,48 @@ window.BENCHMARK_DATA = {
             "value": 89.7562305132548,
             "unit": "ms/iter",
             "extra": "iterations: 24\ncpu: 89.73624974999997 ms\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "minseo.park.cs@gmail.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "committer": {
+            "email": "minseo.park.cs@gmail.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "distinct": true,
+          "id": "693a27507a6ec6bc9efff1c135011302853daa12",
+          "message": "build: bazel 8.4.0 -> 9.3.3",
+          "timestamp": "2026-11-28T21:26:59+09:00",
+          "tree_id": "5768d8bc6d9b78c9288863134f7e1af0f7049c5b",
+          "url": "https://github.com/miinso/simpac/commit/693a27507a6ec6bc9efff1c135011302853daa12"
+        },
+        "date": 1795874741696,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_ClothImplicit/50/real_time",
+            "value": 6.752573792190797,
+            "unit": "ms/iter",
+            "extra": "iterations: 311\ncpu: 6.7519224533762054 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/100/real_time",
+            "value": 29.754927460576447,
+            "unit": "ms/iter",
+            "extra": "iterations: 71\ncpu: 29.752064211267598 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/200/real_time",
+            "value": 133.8946670293808,
+            "unit": "ms/iter",
+            "extra": "iterations: 16\ncpu: 133.8880847499999 ms\nthreads: 1"
           }
         ]
       }
