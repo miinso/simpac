@@ -1,0 +1,160 @@
+// Scene 3: IsA prefab material sharing.
+// LinenMaterial defined as a prefab. Two cloths IsA it -> both inherit Material.
+// renderer reads body.get<Material>() which traverses IsA chain.
+using cloth.particle
+using cloth.element
+using cloth.body
+using cloth.material
+
+Config.Scene {
+  dt { f32: { 1 / 60 } }
+  gravity { vec3r: { x: 0, y: -2, z: 0 } }
+  paused { bool: { false } }
+}
+
+const mu = 10000.0
+const lam = 10000.0
+const thick = 0.01
+const k_bend = 10.0
+
+// ============ MATERIAL PREFAB ============
+// declared once, shared by N bodies via IsA. flecs inherits Material on
+// instantiation thanks to (OnInstantiate, Inherit) registered in cloth::material.
+LinenMaterial {
+  Prefab
+  Material: { albedo_path: "resources/ghost.png" }
+}
+
+// ============ TWO CLOTHS, SAME MATERIAL ============
+ClothA {
+  Body
+  TriMesh
+  RenderTextured
+  (IsA, LinenMaterial)
+}
+ClothB {
+  Body
+  TriMesh
+  RenderTextured
+  (IsA, LinenMaterial)
+}
+
+// ----- ClothA diamond at x=-2 -----
+"a_p0" {
+  Position: { x: -2, y: 3, z: 0 }
+  Velocity: { x: 0, y: 0, z: 0 }
+  Mass: { 1.0 }
+  Particle
+  IsPinned
+}
+"a_p1" {
+  Position: { x: -2, y: 3, z: -2 }
+  Velocity: { x: 0, y: 0, z: 0 }
+  Mass: { 1.0 }
+  Particle
+}
+"a_p2" {
+  Position: { x: -3, y: 3, z: -1 }
+  Velocity: { x: 0, y: 0, z: 0 }
+  Mass: { 1.0 }
+  Particle
+  IsPinned
+}
+"a_p3" {
+  Position: { x: -1, y: 3, z: -1 }
+  Velocity: { x: 0, y: 0, z: 0 }
+  Mass: { 1.0 }
+  Particle
+  IsPinned
+}
+"a_tri_a" {
+  Triangle: {
+    v0: "a_p0", v1: "a_p2", v2: "a_p3",
+    mu: $mu, lambda: $lam, thickness: $thick,
+    tu0: 0.5, tv0: 0.0,
+    tu1: 0.0, tv1: 0.5,
+    tu2: 1.0, tv2: 0.5
+  }
+  (BelongsTo, ClothA)
+}
+"a_tri_b" {
+  Triangle: {
+    v0: "a_p1", v1: "a_p3", v2: "a_p2",
+    mu: $mu, lambda: $lam, thickness: $thick,
+    tu0: 0.5, tv0: 1.0,
+    tu1: 1.0, tv1: 0.5,
+    tu2: 0.0, tv2: 0.5
+  }
+  (BelongsTo, ClothA)
+}
+"a_hinge" {
+  Hinge: { v0: "a_p0", v1: "a_p1", v2: "a_p2", v3: "a_p3", stiffness: $k_bend }
+}
+
+// ----- ClothB diamond at x=2 (mirror) -----
+"b_p0" {
+  Position: { x: 2, y: 3, z: 0 }
+  Velocity: { x: 0, y: 0, z: 0 }
+  Mass: { 1.0 }
+  Particle
+  IsPinned
+}
+"b_p1" {
+  Position: { x: 2, y: 3, z: -2 }
+  Velocity: { x: 0, y: 0, z: 0 }
+  Mass: { 1.0 }
+  Particle
+}
+"b_p2" {
+  Position: { x: 1, y: 3, z: -1 }
+  Velocity: { x: 0, y: 0, z: 0 }
+  Mass: { 1.0 }
+  Particle
+  IsPinned
+}
+"b_p3" {
+  Position: { x: 3, y: 3, z: -1 }
+  Velocity: { x: 0, y: 0, z: 0 }
+  Mass: { 1.0 }
+  Particle
+  IsPinned
+}
+"b_tri_a" {
+  Triangle: {
+    v0: "b_p0", v1: "b_p2", v2: "b_p3",
+    mu: $mu, lambda: $lam, thickness: $thick,
+    tu0: 0.5, tv0: 0.0,
+    tu1: 0.0, tv1: 0.5,
+    tu2: 1.0, tv2: 0.5
+  }
+  (BelongsTo, ClothB)
+}
+"b_tri_b" {
+  Triangle: {
+    v0: "b_p1", v1: "b_p3", v2: "b_p2",
+    mu: $mu, lambda: $lam, thickness: $thick,
+    tu0: 0.5, tv0: 1.0,
+    tu1: 1.0, tv1: 0.5,
+    tu2: 0.0, tv2: 0.5
+  }
+  (BelongsTo, ClothB)
+}
+"b_hinge" {
+  Hinge: { v0: "b_p0", v1: "b_p1", v2: "b_p2", v3: "b_p3", stiffness: $k_bend }
+}
+
+DefaultCamera {
+  Position: { x: 0, y: 5, z: 8 }
+  graphics.Camera: {
+    target: { x: 0, y: 3, z: -1 }
+    fovy: 60
+    projection: 0
+    move_speed: 0.1
+    rotation_speed: 0.2
+    zoom_speed: 1.0
+  }
+}
+
+graphics.ActiveCameraSource {
+  (graphics.ActiveCamera, DefaultCamera)
+}

@@ -56,7 +56,7 @@ struct Triangle {
     Real thickness = 1;
     Real mu = 0;
     Real lambda = 0;
-    float uv[6] = {0, 0, 0, 0, 0, 0};  // u0,v0, u1,v1, u2,v2
+    float uv[6] = {0, 0, 0, 0, 0, 0};  // u0,v0, u1,v1, u2,v2 (laid out flat)
 
     static void meta(flecs::world& ecs) {
         ecs.component<Triangle>()
@@ -66,7 +66,14 @@ struct Triangle {
             .member("thickness", &Triangle::thickness)
             .member("mu", &Triangle::mu)
             .member("lambda", &Triangle::lambda)
-            .member<float>("uv", 6);
+            // texture coords as individual members. names avoid collision
+            // with v0/v1/v2 entity refs above.
+            .member<float>("tu0", 1, offsetof(Triangle, uv) + 0 * sizeof(float))
+            .member<float>("tv0", 1, offsetof(Triangle, uv) + 1 * sizeof(float))
+            .member<float>("tu1", 1, offsetof(Triangle, uv) + 2 * sizeof(float))
+            .member<float>("tv1", 1, offsetof(Triangle, uv) + 3 * sizeof(float))
+            .member<float>("tu2", 1, offsetof(Triangle, uv) + 4 * sizeof(float))
+            .member<float>("tv2", 1, offsetof(Triangle, uv) + 5 * sizeof(float));
     }
 };
 

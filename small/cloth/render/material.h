@@ -2,6 +2,7 @@
 
 #include <flecs.h>
 #include <raylib.h>
+#include "graphics.h"
 #include <Eigen/Core>
 #include <string>
 #include <unordered_map>
@@ -50,9 +51,10 @@ inline unsigned int load(const std::string& path) {
     auto it = cache.find(path);
     if (it != cache.end()) return it->second.id;
 
-    Texture2D tex = LoadTexture(path.c_str());
+    const std::string resolved = graphics::npath(path.c_str());
+    Texture2D tex = LoadTexture(resolved.c_str());
     if (tex.id == 0) {
-        printf("[Material] failed to load texture: %s (using fallback)\n", path.c_str());
+        printf("[Material] failed to load texture: %s (using fallback)\n", resolved.c_str());
         return get_fallback().id;
     }
     cache[path] = tex;
@@ -77,6 +79,17 @@ namespace cloth {
 
 struct material {
     material(flecs::world& ecs) {
+        // register std::string as opaque type so flecs scripts can assign
+        // string values to Material::albedo_path.
+        ecs.component<std::string>().opaque(flecs::String)
+            .serialize([](const flecs::serializer* s, const std::string* data) {
+                const char* str = data->c_str();
+                return s->value(flecs::String, &str);
+            })
+            .assign_string([](std::string* dst, const char* value) {
+                *dst = value ? value : "";
+            });
+
         Material::meta(ecs);
         ecs.component<RenderTextured>();
         ecs.component<RenderStrain>();
