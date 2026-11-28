@@ -6,8 +6,7 @@
 int main() {
     flecs::world world;
 
-    graphics::init(world);
-    graphics::init_window(800, 600, "Template");
+    graphics::init(world, {800, 600, "Template"});
 
     world.system("DrawOverlay")
         .kind(graphics::PostRender)
