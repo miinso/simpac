@@ -67,8 +67,8 @@ struct ParticleRenderer {
 // allowing per-body Material texture binding without GLES3-incompatible
 // glDrawArraysInstancedBaseInstance.
 struct TexturedTriangleRenderer {
-    // p0(3) p1(3) p2(3) uv0(2) uv1(2) uv2(2) flags(1) = 17 floats
-    static constexpr int FLOATS_PER_INSTANCE = 17;
+    // p0(3) p1(3) p2(3) uv0(2) uv1(2) uv2(2) flags(1) = 16 floats
+    static constexpr int FLOATS_PER_INSTANCE = 16;
 
     unsigned int shader_id = 0;
     int u_viewproj_loc = -1;
