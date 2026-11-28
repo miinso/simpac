@@ -1,6 +1,7 @@
 load("@emsdk//emscripten_toolchain:wasm_rules.bzl", "wasm_cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_test")
+load("@rules_python//python:py_test.bzl", "py_test")
 
 # engine -- shared types and math primitives (vec3, Real, Position, etc.)
 cc_library(

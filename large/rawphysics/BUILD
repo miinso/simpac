@@ -1,5 +1,5 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("@emsdk//emscripten_toolchain:wasm_rules.bzl", "wasm_cc_binary")
-# load("@rules_cc//cc:defs.bzl", "cc_binary")
 
 source_file_name_list = glob(
     [

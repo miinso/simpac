@@ -1,3 +1,5 @@
+load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library")
+
 ##
 #  ANGLE (dynamic/shared lib) (ANGLE 2.1.23876 git hash: fffbc739779a)
 #  from https://github.com/miinso/gl-boilerplate
