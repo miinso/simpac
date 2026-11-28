@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795861338660,
+  "lastUpdate": 1795861649374,
   "repoUrl": "https://github.com/miinso/simpac",
   "entries": {
     "cloth-implicit-euler": [
@@ -1050,6 +1050,48 @@ window.BENCHMARK_DATA = {
             "value": 128.25429439544678,
             "unit": "ms/iter",
             "extra": "iterations: 16\ncpu: 128.24000706250004 ms\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "minseo.park.cs@gmail.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "committer": {
+            "email": "46559594+miinso@users.noreply.github.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "distinct": true,
+          "id": "f403edb4c3e44c344447899a271d251a5cb80de9",
+          "message": "chore: corot scene tuning, template init, raylib web lib name\n\nraylib.BUILD libraylib.web.a change is not verified with a wasm build yet.",
+          "timestamp": "2026-11-28T19:26:06+09:00",
+          "tree_id": "631e042caf8aef6281d6c9a1c37272a434edd2c4",
+          "url": "https://github.com/miinso/simpac/commit/f403edb4c3e44c344447899a271d251a5cb80de9"
+        },
+        "date": 1795861648620,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_ClothImplicit/50/real_time",
+            "value": 3.7747948898552615,
+            "unit": "ms/iter",
+            "extra": "iterations: 579\ncpu: 3.774162519861831 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/100/real_time",
+            "value": 20.16248089252132,
+            "unit": "ms/iter",
+            "extra": "iterations: 101\ncpu: 20.159985019801987 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/200/real_time",
+            "value": 89.7562305132548,
+            "unit": "ms/iter",
+            "extra": "iterations: 24\ncpu: 89.73624974999997 ms\nthreads: 1"
           }
         ]
       }
