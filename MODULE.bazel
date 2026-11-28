@@ -32,6 +32,8 @@ git_override(
     module_name = "hedron_compile_commands",
     remote = "https://github.com/hedronvision/bazel-compile-commands-extractor.git",
     commit = "4f28899228fb3ad0126897876f147ca15026151e",
+    patch_strip = 1,
+    patches = ["//third_party/patches:hedron_bazel9.patch"],  # upstream is unmaintained, see its pr #235
 )
 
 ##
