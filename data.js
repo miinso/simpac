@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795875426593,
+  "lastUpdate": 1795875843015,
   "repoUrl": "https://github.com/miinso/simpac",
   "entries": {
     "cloth-implicit-euler": [
@@ -1218,6 +1218,48 @@ window.BENCHMARK_DATA = {
             "value": 115.6713432735867,
             "unit": "ms/iter",
             "extra": "iterations: 18\ncpu: 115.66450811111106 ms\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "minseo.park.cs@gmail.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "committer": {
+            "email": "minseo.park.cs@gmail.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "distinct": true,
+          "id": "554a93f2c6d2429594cdc92c23f5e64a6d5d2d4b",
+          "message": "chore: add commit-msg hook\n\nLong titles get cut on GitHub. Cap the title at 50 chars and body\nlines at 74.\n\n    git config core.hooksPath .githooks",
+          "timestamp": "2026-11-28T23:22:04+09:00",
+          "tree_id": "4a3434b6b49dcfea4cd1bbc26e83f73e445b87fb",
+          "url": "https://github.com/miinso/simpac/commit/554a93f2c6d2429594cdc92c23f5e64a6d5d2d4b"
+        },
+        "date": 1795875842468,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_ClothImplicit/50/real_time",
+            "value": 4.484635773704563,
+            "unit": "ms/iter",
+            "extra": "iterations: 458\ncpu: 4.484506388646288 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/100/real_time",
+            "value": 21.308955458021657,
+            "unit": "ms/iter",
+            "extra": "iterations: 97\ncpu: 21.307967979381434 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/200/real_time",
+            "value": 104.01614904403687,
+            "unit": "ms/iter",
+            "extra": "iterations: 20\ncpu: 104.01161820000002 ms\nthreads: 1"
           }
         ]
       }
