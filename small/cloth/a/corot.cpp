@@ -1,6 +1,8 @@
 // Corotational FEM Cloth (implicit euler, per-entity, triangles for membrane, hinges for bending)
 
 #include "../setup.h"
+#include "../body/body.h"
+#include "../render/material.h"
 #include "../math/corot.h"
 #include "../math/spring.h"
 #include "../math/bending.h"
@@ -308,10 +310,12 @@ int main() {
 
     flecs::world ecs;
     ecs.import<cloth::particle>();
+    ecs.import<cloth::body>();
     ecs.import<cloth::element>();
     ecs.import<cloth::bridge>();
     graphics::init(ecs, {640, 480, "Corotational FEM (ecs)"});
     ecs.import<cloth::render>();
+    ecs.import<cloth::material>();
     ecs.import<cloth::interaction>();
 
     props::cg_max_iter = ecs.entity("Config::Solver::cg_max_iter").set<int>(100).add<Configurable>();

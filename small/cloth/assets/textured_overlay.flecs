@@ -1,0 +1,146 @@
+// Scene 4: textured body with strain overlay.
+// LeftCloth = textured only. RightCloth = textured + strain wireframe overlay.
+// demonstrates render mode composition via opt-in tags.
+//
+// note: the strain renderer currently doesn't filter by RenderStrain --
+// its wireframe pass draws over all triangles by default. once RenderStrain
+// filtering is wired into the strain renderer, the LEFT cloth will lose its
+// wireframe, leaving only the RIGHT one with overlay.
+using cloth.particle
+using cloth.element
+using cloth.body
+using cloth.material
+
+Config.Scene {
+  dt { f32: { 1 / 60 } }
+  gravity { vec3r: { x: 0, y: -2, z: 0 } }
+  paused { bool: { false } }
+}
+
+const mu = 10000.0
+const lam = 10000.0
+const thick = 0.01
+const k_bend = 10.0
+
+// ============ BODIES ============
+LeftCloth {
+  Body
+  TriMesh
+  RenderTextured                 // textured only
+  Material: { albedo_path: "resources/ghost.png" }
+}
+RightCloth {
+  Body
+  TriMesh
+  RenderTextured
+  RenderStrain                   // textured + strain (composed render modes)
+  Material: { albedo_path: "resources/dagger.png" }
+}
+
+// ----- LEFT diamond -----
+"l_p0" {
+  Position: { x: -2, y: 3, z: 0 }
+  Velocity: { x: 0, y: 0, z: 0 }
+  Mass: { 1.0 }
+  Particle
+  IsPinned
+}
+"l_p1" {
+  Position: { x: -2, y: 3, z: -2 }
+  Velocity: { x: 0, y: 0, z: 0 }
+  Mass: { 1.0 }
+  Particle
+}
+"l_p2" {
+  Position: { x: -3, y: 3, z: -1 }
+  Velocity: { x: 0, y: 0, z: 0 }
+  Mass: { 1.0 }
+  Particle
+  IsPinned
+}
+"l_p3" {
+  Position: { x: -1, y: 3, z: -1 }
+  Velocity: { x: 0, y: 0, z: 0 }
+  Mass: { 1.0 }
+  Particle
+  IsPinned
+}
+"l_tri_a" {
+  Triangle: {
+    v0: "l_p0", v1: "l_p2", v2: "l_p3",
+    mu: $mu, lambda: $lam, thickness: $thick,
+    tu0: 0.5, tv0: 0.0,  tu1: 0.0, tv1: 0.5,  tu2: 1.0, tv2: 0.5
+  }
+  (BelongsTo, LeftCloth)
+}
+"l_tri_b" {
+  Triangle: {
+    v0: "l_p1", v1: "l_p3", v2: "l_p2",
+    mu: $mu, lambda: $lam, thickness: $thick,
+    tu0: 0.5, tv0: 1.0,  tu1: 1.0, tv1: 0.5,  tu2: 0.0, tv2: 0.5
+  }
+  (BelongsTo, LeftCloth)
+}
+"l_hinge" { Hinge: { v0: "l_p0", v1: "l_p1", v2: "l_p2", v3: "l_p3", stiffness: $k_bend } }
+
+// ----- RIGHT diamond -----
+"r_p0" {
+  Position: { x: 2, y: 3, z: 0 }
+  Velocity: { x: 0, y: 0, z: 0 }
+  Mass: { 1.0 }
+  Particle
+  IsPinned
+}
+"r_p1" {
+  Position: { x: 2, y: 3, z: -2 }
+  Velocity: { x: 0, y: 0, z: 0 }
+  Mass: { 1.0 }
+  Particle
+}
+"r_p2" {
+  Position: { x: 1, y: 3, z: -1 }
+  Velocity: { x: 0, y: 0, z: 0 }
+  Mass: { 1.0 }
+  Particle
+  IsPinned
+}
+"r_p3" {
+  Position: { x: 3, y: 3, z: -1 }
+  Velocity: { x: 0, y: 0, z: 0 }
+  Mass: { 1.0 }
+  Particle
+  IsPinned
+}
+"r_tri_a" {
+  Triangle: {
+    v0: "r_p0", v1: "r_p2", v2: "r_p3",
+    mu: $mu, lambda: $lam, thickness: $thick,
+    tu0: 0.5, tv0: 0.0,  tu1: 0.0, tv1: 0.5,  tu2: 1.0, tv2: 0.5
+  }
+  (BelongsTo, RightCloth)
+}
+"r_tri_b" {
+  Triangle: {
+    v0: "r_p1", v1: "r_p3", v2: "r_p2",
+    mu: $mu, lambda: $lam, thickness: $thick,
+    tu0: 0.5, tv0: 1.0,  tu1: 1.0, tv1: 0.5,  tu2: 0.0, tv2: 0.5
+  }
+  (BelongsTo, RightCloth)
+}
+"r_hinge" { Hinge: { v0: "r_p0", v1: "r_p1", v2: "r_p2", v3: "r_p3", stiffness: $k_bend } }
+
+DefaultCamera {
+  Position: { x: 0, y: 5, z: 8 }
+  graphics.Camera: {
+    target: { x: 0, y: 3, z: -1 }
+    fovy: 60
+    projection: 0
+    move_speed: 0.1
+    rotation_speed: 0.2
+    zoom_speed: 1.0
+  }
+}
+
+graphics.ActiveCameraSource {
+  (graphics.ActiveCamera, DefaultCamera)
+}
