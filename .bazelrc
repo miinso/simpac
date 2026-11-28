@@ -36,3 +36,6 @@ build:wasm --host_cxxopt=-std=c++17
 
 # build only wasm targets:
 # `bazel build ... --config=wasm`
+
+# bazel 9 no longer passes the host PATH to tests. wasm tests run node from it.
+test --test_env=PATH
