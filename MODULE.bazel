@@ -95,8 +95,8 @@ bazel_dep(name = "eigen", version = "5.0.1")
 ##
 #  googletest
 ##
-bazel_dep(name = "googletest", version = "1.15.2")
-bazel_dep(name = "google_benchmark", version = "1.9.4")
+bazel_dep(name = "googletest", version = "1.18.0.bcr.1")
+bazel_dep(name = "google_benchmark", version = "1.10.0")
 
 ##
 #  flecs
@@ -261,18 +261,18 @@ bazel_dep(name = "zstd", version = "1.5.7")
 
 bazel_dep(name = "zlib", version = "1.3.1.bcr.6")
 
-bazel_dep(name = "onetbb", version = "2022.1.0")
+bazel_dep(name = "onetbb", version = "2023.2.0")
 single_version_override(
     module_name = "onetbb",
     patch_strip = 1,
-    version = "2022.1.0",
-    patches = ["//third_party/patches:onetbb.patch"],  # fix emcc quirks for "2022.1.0"
+    version = "2023.2.0",
+    patches = ["//third_party/patches:onetbb.patch"],  # fix emcc quirks for "2023.2.0"
 )
 
 ##
 # cpu_features
 ##
-bazel_dep(name = "cpuinfo", version = "0.0.0-20250925-877328f")
+bazel_dep(name = "cpuinfo", version = "0.0.0-20260312-7607ca5")
 
 ##
 # osqp (qp only, but pulls none of that byo BLAS/LAPACK move, which is noice)
