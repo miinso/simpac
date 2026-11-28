@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795860715086,
+  "lastUpdate": 1795861338660,
   "repoUrl": "https://github.com/miinso/simpac",
   "entries": {
     "cloth-implicit-euler": [
@@ -1008,6 +1008,48 @@ window.BENCHMARK_DATA = {
             "value": 96.50736505335027,
             "unit": "ms/iter",
             "extra": "iterations: 22\ncpu: 96.50098999999992 ms\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "minseo.park.cs@gmail.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "committer": {
+            "email": "minseo.park.cs@gmail.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "distinct": true,
+          "id": "d612acce4b774aac9dc7e18083f3dcfd1caa708c",
+          "message": "chore: corot scene tuning, template init, raylib web lib name\n\nraylib.BUILD libraylib.web.a change is not verified with a wasm build yet.",
+          "timestamp": "2026-11-28T19:17:03+09:00",
+          "tree_id": "631e042caf8aef6281d6c9a1c37272a434edd2c4",
+          "url": "https://github.com/miinso/simpac/commit/d612acce4b774aac9dc7e18083f3dcfd1caa708c"
+        },
+        "date": 1795861338158,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_ClothImplicit/50/real_time",
+            "value": 6.566505134105682,
+            "unit": "ms/iter",
+            "extra": "iterations: 320\ncpu: 6.566030409375001 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/100/real_time",
+            "value": 28.402550800426585,
+            "unit": "ms/iter",
+            "extra": "iterations: 74\ncpu: 28.386252364864866 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/200/real_time",
+            "value": 128.25429439544678,
+            "unit": "ms/iter",
+            "extra": "iterations: 16\ncpu: 128.24000706250004 ms\nthreads: 1"
           }
         ]
       }
