@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795874742584,
+  "lastUpdate": 1795874911097,
   "repoUrl": "https://github.com/miinso/simpac",
   "entries": {
     "cloth-implicit-euler": [
@@ -1134,6 +1134,48 @@ window.BENCHMARK_DATA = {
             "value": 133.8946670293808,
             "unit": "ms/iter",
             "extra": "iterations: 16\ncpu: 133.8880847499999 ms\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "46559594+miinso@users.noreply.github.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "208e445eafaa3fe3bc0d0c4d1d72133c05e15a03",
+          "message": "chore: bump deps (#7)\n\nbazel 8.4.0 -> 9.3.3\nemsdk 4.0.17 -> 7.0.1\nrules_cc 0.1.2 -> 0.2.28\nrules_cuda 0.2.5 -> 0.4.0\nrules_foreign_cc 0.14.0 -> 0.17.0\nrules_shell 0.4.1 -> 0.10.0\nrules_pkg 1.1.0 -> 1.3.0\nrules_python (new) 1.9.0\napple_support 1.22.0 -> 2.12.0\nplatforms 1.0.0 -> 1.1.0\ngoogletest 1.15.2 -> 1.18.0.bcr.1\ngoogle_benchmark 1.9.4 -> 1.10.0\nonetbb 2022.1.0 -> 2023.2.0\nosqp 1.0.0.bcr.1 -> 1.0.0.bcr.3\ncpuinfo 20250925 -> 20260312",
+          "timestamp": "2026-11-28T14:06:27Z",
+          "tree_id": "5768d8bc6d9b78c9288863134f7e1af0f7049c5b",
+          "url": "https://github.com/miinso/simpac/commit/208e445eafaa3fe3bc0d0c4d1d72133c05e15a03"
+        },
+        "date": 1795874910709,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_ClothImplicit/50/real_time",
+            "value": 4.3828654441104575,
+            "unit": "ms/iter",
+            "extra": "iterations: 471\ncpu: 4.381152651804671 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/100/real_time",
+            "value": 18.14488060454018,
+            "unit": "ms/iter",
+            "extra": "iterations: 117\ncpu: 18.14427577777778 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/200/real_time",
+            "value": 87.07099159558614,
+            "unit": "ms/iter",
+            "extra": "iterations: 24\ncpu: 87.06751320833331 ms\nthreads: 1"
           }
         ]
       }
