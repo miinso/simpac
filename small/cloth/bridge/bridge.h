@@ -151,9 +151,9 @@ struct bridge {
                 sim::model = sim::bridge.build(world);
                 sim::state_0 = sim::model.state();
                 sim::model_dirty = false;
-                printf("[Solver] rebuilt: %d particles, %d springs, %d hinges\n",
+                printf("[Solver] rebuilt: %d particles, %d springs, %d tris, %d hinges\n",
                        sim::model.particle_count, sim::model.spring_count,
-                       sim::model.edge_count);
+                       sim::model.tri_count, sim::model.edge_count);
             });
 
         ecs.system("Gather")
