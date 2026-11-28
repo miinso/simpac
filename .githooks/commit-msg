@@ -1,0 +1,26 @@
+#!/bin/sh
+# one-line title <= 50 (git-commit docs), blank second line, body wrapped
+# at about 74 (torvalds, subsurface README). indented lines are skipped.
+# enable once per clone: git config core.hooksPath .githooks
+
+case "$(head -n 1 "$1")" in
+    "Merge "*|"Revert "*|"fixup! "*|"squash! "*) exit 0 ;;
+esac
+
+awk '
+    /^# -+ >8 -+/ { exit }       # git commit -v diff starts here
+    /^#/ { next }                # comment lines git strips anyway
+    { n++ }
+    n == 1 && length($0) > 50 {
+        printf "title is %d chars, max is 50:\n  %s\n", length($0), $0; bad = 1
+    }
+    n == 2 && $0 != "" {
+        print "second line must be blank"; bad = 1
+    }
+    # indented lines (pasted output) and one long word (url, path)
+    # are not worth wrapping. let both through
+    n > 2 && length($0) > 74 && $0 !~ /^(    |\t)/ && $0 ~ /[^ ] +[^ ]/ {
+        printf "body line %d is %d chars, wrap at 74:\n  %s\n", n, length($0), $0; bad = 1
+    }
+    END { exit bad }
+' "$1" >&2
