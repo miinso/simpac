@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795874911097,
+  "lastUpdate": 1795875426593,
   "repoUrl": "https://github.com/miinso/simpac",
   "entries": {
     "cloth-implicit-euler": [
@@ -1176,6 +1176,48 @@ window.BENCHMARK_DATA = {
             "value": 87.07099159558614,
             "unit": "ms/iter",
             "extra": "iterations: 24\ncpu: 87.06751320833331 ms\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "minseo.park.cs@gmail.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "committer": {
+            "email": "minseo.park.cs@gmail.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "distinct": true,
+          "id": "656df69c81764de413d05994239df68b8f1919a3",
+          "message": "chore: add commit-msg hook\n\nLong titles get cut mid-word on GitHub, so enforce the format Linus\nasks for: a one-line title of at most 50 chars, a blank second line,\nand a body wrapped at about 74 columns. Indented lines are treated as\nquoted output and are left alone.\n\nEnable once per clone:\n\n    git config core.hooksPath .githooks",
+          "timestamp": "2026-11-28T23:14:37+09:00",
+          "tree_id": "06480bb6e63aafd52abfc0f8e4daef652dd2261a",
+          "url": "https://github.com/miinso/simpac/commit/656df69c81764de413d05994239df68b8f1919a3"
+        },
+        "date": 1795875425789,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_ClothImplicit/50/real_time",
+            "value": 5.002385930040953,
+            "unit": "ms/iter",
+            "extra": "iterations: 421\ncpu: 5.00216600712589 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/100/real_time",
+            "value": 24.196555105487953,
+            "unit": "ms/iter",
+            "extra": "iterations: 89\ncpu: 24.194952831460668 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/200/real_time",
+            "value": 115.6713432735867,
+            "unit": "ms/iter",
+            "extra": "iterations: 18\ncpu: 115.66450811111106 ms\nthreads: 1"
           }
         ]
       }
