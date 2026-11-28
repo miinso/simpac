@@ -5,6 +5,7 @@
 #include "../math/bending.h"
 #include "../math/adjacency.h"
 #include <unordered_map>
+#include <unordered_set>
 
 namespace physics {
 
@@ -76,11 +77,32 @@ struct Bridge {
                 tri_body.push_back(body ? body.id() : 0);
             });
 
-        // hinges: explicit entities take priority, auto-generate from triangle adjacency if none
-        int hinge_count = 0;
+        // hinges: explicit entities first, then auto-generate per body
+        // for bodies that didn't get any explicit hinges.
+        //
+        // body identity for an explicit hinge:
+        //   - if Hinge entity has (BelongsTo, X) -> body X
+        //   - else infer from any of its 4 referenced particles' body
+        //     (a particle's body = body of any triangle that uses it)
+        //   - else body 0 (untagged)
+        std::unordered_set<uint64_t> bodies_with_explicit_hinges;
+
+        // particle -> first body that uses it, derived from triangles
+        std::unordered_map<int, uint64_t> particle_body;
+        {
+            const int tc = (int)mb.tri_indices.size() / 3;
+            for (int t = 0; t < tc; t++) {
+                uint64_t b = tri_body[t];
+                for (int k = 0; k < 3; k++) {
+                    int pi = mb.tri_indices[t * 3 + k];
+                    particle_body.try_emplace(pi, b);
+                }
+            }
+        }
+
         world.query_builder<Hinge>()
             .build()
-            .each([&](flecs::entity, Hinge& hinge) {
+            .each([&](flecs::entity he, Hinge& hinge) {
                 auto it0 = entity_to_index.find(hinge.v0.id());
                 auto it1 = entity_to_index.find(hinge.v1.id());
                 auto it2 = entity_to_index.find(hinge.v2.id());
@@ -104,13 +126,24 @@ struct Bridge {
                 mb.add_edge(it0->second, it1->second,
                             it2->second, it3->second,
                             hinge.rest_angle, hinge.stiffness, 0);
-                hinge_count++;
+
+                // determine which body this explicit hinge belongs to
+                uint64_t body_id = 0;
+                if (auto body = he.target<BelongsTo>(); body) { // TODO: he.has<BelongsTo>() + he.target<BelongsTo>() clearer?
+                    body_id = body.id();
+                } else {
+                    // infer from any of its particles' body
+                    for (int pi : {it0->second, it1->second, it2->second, it3->second}) {
+                        auto pb = particle_body.find(pi);
+                        if (pb != particle_body.end()) { body_id = pb->second; break; }
+                    }
+                }
+                bodies_with_explicit_hinges.insert(body_id);
             });
 
-        // auto-generate from triangle adjacency if no explicit hinges.
-        // group triangles by body, run adjacency within each group, so we
-        // never create a hinge across body boundaries.
-        if (hinge_count == 0 && !mb.tri_indices.empty()) {
+        // auto-generate per body. skip bodies that already have explicit hinges.
+        // never crosses body boundaries.
+        if (!mb.tri_indices.empty()) {
             const Real k_bend = default_bending_stiffness;
             const int tri_count = (int)mb.tri_indices.size() / 3;
 
@@ -118,7 +151,8 @@ struct Bridge {
             for (int t = 0; t < tri_count; t++) by_body[tri_body[t]].push_back(t);
 
             for (auto& [body_id, tris] : by_body) {
-                // remap into per-body local triangle list
+                if (bodies_with_explicit_hinges.count(body_id)) continue;
+
                 std::vector<int> local_tri_indices;
                 local_tri_indices.reserve(tris.size() * 3);
                 for (int t : tris) {
