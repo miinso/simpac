@@ -194,22 +194,7 @@ int main() {
     flecs::system assemble_spring_force, assemble_spring_stiffness;
     flecs::system solve, update_velocity, integrate_position;
 
-    auto integrator = ecs.system("Implicit Euler")
-        .kind(sim::Simulate)
-        .run([&](flecs::iter&) {
-            const Real dt = props::dt.get<Real>();
-            sim::gravity = props::gravity.get<vec3r>().map();
-            prepare.run(dt);
-            assemble_momentum.run(dt);
-            assemble_external_force.run(dt);
-            assemble_spring_force.run(dt);
-            assemble_inertia.run(dt);
-            assemble_spring_stiffness.run(dt);
-            solve.run(dt);
-            update_velocity.run(dt);
-            integrate_position.run(dt);
-        });
-
+    auto integrator = ecs.entity("Implicit Euler");
     ecs.scope(integrator, [&] {
         prepare = ecs.system("Prepare")
             .kind(0)
@@ -257,6 +242,22 @@ int main() {
             .kind(0)
             .each(flow::integrate_position);
     });
+
+    ecs.system("Step")
+        .kind(sim::Simulate)
+        .run([=](flecs::iter&) {
+            const Real dt = props::dt.get<Real>();
+            sim::gravity = props::gravity.get<vec3r>().map();
+            prepare.run(dt);
+            assemble_momentum.run(dt);
+            assemble_external_force.run(dt);
+            assemble_spring_force.run(dt);
+            assemble_inertia.run(dt);
+            assemble_spring_stiffness.run(dt);
+            solve.run(dt);
+            update_velocity.run(dt);
+            integrate_position.run(dt);
+        });
 
     // -------------------------------------------------------------------------
 

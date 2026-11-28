@@ -1,21 +1,22 @@
 using cloth.particle
 
-Config.Scene {
-  dt { f32: { 1 / 60 } }
-  gravity { vec3r: { x: 0, y: -9.81, z: 0 } }
-  paused { bool: { false } }
-}
+Config {
+  Scene {
+    dt { f32: { 1 / 60 } }
+    gravity { vec3r: { x: 0, y: -9.81, z: 0 } }
+    paused { bool: { false } }
+  }
 
-Config.Solver {
-  cg_max_iter { i32: { 80 } }
-  cg_tolerance { f32: { 0.0001 } }
+  Solver {
+    cg_max_iter { i32: { 80 } }
+    cg_tolerance { f32: { 0.0001 } }
+  }
 }
 
 p0 {
   Position: { x: 0.0, y: 1.6, z: 0.0 }
   Velocity: { x: 0.0, y: 0.0, z: 0.0 }
   Mass: { 1.0 }
-  ParticleIndex: { 0 }
   Particle
 }
 
@@ -31,6 +32,8 @@ DefaultCamera {
   }
 }
 
-graphics.ActiveCameraSource {
-  (graphics.ActiveCamera, DefaultCamera)
+graphics {
+  ActiveCameraSource {
+    (graphics.ActiveCamera, DefaultCamera)
+  }
 }

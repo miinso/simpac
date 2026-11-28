@@ -7,10 +7,12 @@ using cloth.element
 using cloth.body
 using cloth.material
 
-Config.Scene {
-  dt { f32: { 1 / 60 } }
-  gravity { vec3r: { x: 0, y: -2, z: 0 } }
-  paused { bool: { false } }
+Config {
+  Scene {
+    dt { f32: { 1 / 60 } }
+    gravity { vec3r: { x: 0, y: -2, z: 0 } }
+    paused { bool: { false } }
+  }
 }
 
 const mu = 10000.0
@@ -34,75 +36,75 @@ ClothRight {
 
 // ============ LEFT diamond (untagged, strain renderer) ============
 const lx = -4.0
-"L_p0" {
+L_p0 {
   Position: { x: $lx, y: 3, z: 0 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
   IsPinned
 }
-"L_p1" {
+L_p1 {
   Position: { x: $lx, y: 3, z: -2 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
 }
-"L_p2" {
+L_p2 {
   Position: { x: $lx - 1.0, y: 3, z: -1 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
   IsPinned
 }
-"L_p3" {
+L_p3 {
   Position: { x: $lx + 1.0, y: 3, z: -1 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
   IsPinned
 }
-"L_tri_a" {
-  Triangle: { v0: "L_p0", v1: "L_p2", v2: "L_p3", mu: $mu, lambda: $lam, thickness: $thick }
+L_tri_a {
+  Triangle: { v0: L_p0, v1: L_p2, v2: L_p3, mu: $mu, lambda: $lam, thickness: $thick }
 }
-"L_tri_b" {
-  Triangle: { v0: "L_p1", v1: "L_p3", v2: "L_p2", mu: $mu, lambda: $lam, thickness: $thick }
+L_tri_b {
+  Triangle: { v0: L_p1, v1: L_p3, v2: L_p2, mu: $mu, lambda: $lam, thickness: $thick }
 }
-"L_hinge" {
-  Hinge: { v0: "L_p0", v1: "L_p1", v2: "L_p2", v3: "L_p3", stiffness: $k_bend }
+L_hinge {
+  Hinge: { v0: L_p0, v1: L_p1, v2: L_p2, v3: L_p3, stiffness: $k_bend }
 }
 
 // ============ CENTER diamond (textured ghost.png) ============
 const cx = 0.0
-"C_p0" {
+C_p0 {
   Position: { x: $cx, y: 3, z: 0 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
   IsPinned
 }
-"C_p1" {
+C_p1 {
   Position: { x: $cx, y: 3, z: -2 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
 }
-"C_p2" {
+C_p2 {
   Position: { x: $cx - 1.0, y: 3, z: -1 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
   IsPinned
 }
-"C_p3" {
+C_p3 {
   Position: { x: $cx + 1.0, y: 3, z: -1 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
   IsPinned
 }
-"C_tri_a" {
+C_tri_a {
   Triangle: {
-    v0: "C_p0", v1: "C_p2", v2: "C_p3",
+    v0: C_p0, v1: C_p2, v2: C_p3,
     mu: $mu, lambda: $lam, thickness: $thick,
     tu0: 0.5, tv0: 0.0,
     tu1: 0.0, tv1: 0.5,
@@ -110,9 +112,9 @@ const cx = 0.0
   }
   (BelongsTo, ClothCenter)
 }
-"C_tri_b" {
+C_tri_b {
   Triangle: {
-    v0: "C_p1", v1: "C_p3", v2: "C_p2",
+    v0: C_p1, v1: C_p3, v2: C_p2,
     mu: $mu, lambda: $lam, thickness: $thick,
     tu0: 0.5, tv0: 1.0,
     tu1: 1.0, tv1: 0.5,
@@ -120,42 +122,42 @@ const cx = 0.0
   }
   (BelongsTo, ClothCenter)
 }
-"C_hinge" {
-  Hinge: { v0: "C_p0", v1: "C_p1", v2: "C_p2", v3: "C_p3", stiffness: $k_bend }
+C_hinge {
+  Hinge: { v0: C_p0, v1: C_p1, v2: C_p2, v3: C_p3, stiffness: $k_bend }
 }
 
 // ============ RIGHT diamond (textured dagger.png) ============
 const rx = 4.0
-"R_p0" {
+R_p0 {
   Position: { x: $rx, y: 3, z: 0 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
   IsPinned
 }
-"R_p1" {
+R_p1 {
   Position: { x: $rx, y: 3, z: -2 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
 }
-"R_p2" {
+R_p2 {
   Position: { x: $rx - 1.0, y: 3, z: -1 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
   IsPinned
 }
-"R_p3" {
+R_p3 {
   Position: { x: $rx + 1.0, y: 3, z: -1 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
   IsPinned
 }
-"R_tri_a" {
+R_tri_a {
   Triangle: {
-    v0: "R_p0", v1: "R_p2", v2: "R_p3",
+    v0: R_p0, v1: R_p2, v2: R_p3,
     mu: $mu, lambda: $lam, thickness: $thick,
     tu0: 0.5, tv0: 0.0,
     tu1: 0.0, tv1: 0.5,
@@ -163,9 +165,9 @@ const rx = 4.0
   }
   (BelongsTo, ClothRight)
 }
-"R_tri_b" {
+R_tri_b {
   Triangle: {
-    v0: "R_p1", v1: "R_p3", v2: "R_p2",
+    v0: R_p1, v1: R_p3, v2: R_p2,
     mu: $mu, lambda: $lam, thickness: $thick,
     tu0: 0.5, tv0: 1.0,
     tu1: 1.0, tv1: 0.5,
@@ -173,8 +175,8 @@ const rx = 4.0
   }
   (BelongsTo, ClothRight)
 }
-"R_hinge" {
-  Hinge: { v0: "R_p0", v1: "R_p1", v2: "R_p2", v3: "R_p3", stiffness: $k_bend }
+R_hinge {
+  Hinge: { v0: R_p0, v1: R_p1, v2: R_p2, v3: R_p3, stiffness: $k_bend }
 }
 
 // ============ 2x2 CLOTH (3x3 particles, 8 triangles) above the diamonds ============
@@ -186,58 +188,58 @@ PlayerCloth {
 }
 
 // 3x3 grid: g_y_x, top row pinned. positions hardcoded.
-"g_0_0" {
+g_0_0 {
   Position: { x: -0.6, y: 6, z: -1.6 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
   IsPinned
 }
-"g_0_1" {
+g_0_1 {
   Position: { x: 0, y: 6, z: -1.6 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
   IsPinned
 }
-"g_0_2" {
+g_0_2 {
   Position: { x: 0.6, y: 6, z: -1.6 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
   IsPinned
 }
-"g_1_0" {
+g_1_0 {
   Position: { x: -0.6, y: 6, z: -1 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
 }
-"g_1_1" {
+g_1_1 {
   Position: { x: 0, y: 6, z: -1 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
 }
-"g_1_2" {
+g_1_2 {
   Position: { x: 0.6, y: 6, z: -1 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
 }
-"g_2_0" {
+g_2_0 {
   Position: { x: -0.6, y: 6, z: -0.4 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
 }
-"g_2_1" {
+g_2_1 {
   Position: { x: 0, y: 6, z: -0.4 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
 }
-"g_2_2" {
+g_2_2 {
   Position: { x: 0.6, y: 6, z: -0.4 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
@@ -246,65 +248,65 @@ PlayerCloth {
 
 // triangles: 4 quads = 8 triangles. uv = (x/2, y/2) per particle.
 // quad (y,x): two tris  v0=g_y_x v1=g_y_(x+1) v2=g_(y+1)_x  and  v0=g_y_(x+1) v1=g_(y+1)_(x+1) v2=g_(y+1)_x
-"g_t_a_0_0" {
+g_t_a_0_0 {
   Triangle: {
-    v0: "g_0_0", v1: "g_0_1", v2: "g_1_0",
+    v0: g_0_0, v1: g_0_1, v2: g_1_0,
     mu: $mu, lambda: $lam, thickness: $thick,
     tu0: 0.0, tv0: 0.0,  tu1: 0.5, tv1: 0.0,  tu2: 0.0, tv2: 0.5
   }
   (BelongsTo, PlayerCloth)
 }
-"g_t_b_0_0" {
+g_t_b_0_0 {
   Triangle: {
-    v0: "g_0_1", v1: "g_1_1", v2: "g_1_0",
+    v0: g_0_1, v1: g_1_1, v2: g_1_0,
     mu: $mu, lambda: $lam, thickness: $thick,
     tu0: 0.5, tv0: 0.0,  tu1: 0.5, tv1: 0.5,  tu2: 0.0, tv2: 0.5
   }
   (BelongsTo, PlayerCloth)
 }
-"g_t_a_0_1" {
+g_t_a_0_1 {
   Triangle: {
-    v0: "g_0_1", v1: "g_0_2", v2: "g_1_1",
+    v0: g_0_1, v1: g_0_2, v2: g_1_1,
     mu: $mu, lambda: $lam, thickness: $thick,
     tu0: 0.5, tv0: 0.0,  tu1: 1.0, tv1: 0.0,  tu2: 0.5, tv2: 0.5
   }
   (BelongsTo, PlayerCloth)
 }
-"g_t_b_0_1" {
+g_t_b_0_1 {
   Triangle: {
-    v0: "g_0_2", v1: "g_1_2", v2: "g_1_1",
+    v0: g_0_2, v1: g_1_2, v2: g_1_1,
     mu: $mu, lambda: $lam, thickness: $thick,
     tu0: 1.0, tv0: 0.0,  tu1: 1.0, tv1: 0.5,  tu2: 0.5, tv2: 0.5
   }
   (BelongsTo, PlayerCloth)
 }
-"g_t_a_1_0" {
+g_t_a_1_0 {
   Triangle: {
-    v0: "g_1_0", v1: "g_1_1", v2: "g_2_0",
+    v0: g_1_0, v1: g_1_1, v2: g_2_0,
     mu: $mu, lambda: $lam, thickness: $thick,
     tu0: 0.0, tv0: 0.5,  tu1: 0.5, tv1: 0.5,  tu2: 0.0, tv2: 1.0
   }
   (BelongsTo, PlayerCloth)
 }
-"g_t_b_1_0" {
+g_t_b_1_0 {
   Triangle: {
-    v0: "g_1_1", v1: "g_2_1", v2: "g_2_0",
+    v0: g_1_1, v1: g_2_1, v2: g_2_0,
     mu: $mu, lambda: $lam, thickness: $thick,
     tu0: 0.5, tv0: 0.5,  tu1: 0.5, tv1: 1.0,  tu2: 0.0, tv2: 1.0
   }
   (BelongsTo, PlayerCloth)
 }
-"g_t_a_1_1" {
+g_t_a_1_1 {
   Triangle: {
-    v0: "g_1_1", v1: "g_1_2", v2: "g_2_1",
+    v0: g_1_1, v1: g_1_2, v2: g_2_1,
     mu: $mu, lambda: $lam, thickness: $thick,
     tu0: 0.5, tv0: 0.5,  tu1: 1.0, tv1: 0.5,  tu2: 0.5, tv2: 1.0
   }
   (BelongsTo, PlayerCloth)
 }
-"g_t_b_1_1" {
+g_t_b_1_1 {
   Triangle: {
-    v0: "g_1_2", v1: "g_2_2", v2: "g_2_1",
+    v0: g_1_2, v1: g_2_2, v2: g_2_1,
     mu: $mu, lambda: $lam, thickness: $thick,
     tu0: 1.0, tv0: 0.5,  tu1: 1.0, tv1: 1.0,  tu2: 0.5, tv2: 1.0
   }
@@ -323,6 +325,8 @@ DefaultCamera {
   }
 }
 
-graphics.ActiveCameraSource {
-  (graphics.ActiveCamera, DefaultCamera)
+graphics {
+  ActiveCameraSource {
+    (graphics.ActiveCamera, DefaultCamera)
+  }
 }

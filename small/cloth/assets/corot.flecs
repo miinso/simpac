@@ -2,16 +2,18 @@
 using cloth.particle
 using cloth.element
 
-Config.Scene {
-  dt { f32: { 1 / 60 } }
-  gravity { vec3r: { x: 0, y: -9.81, z: 0 } }
-  paused { bool: { false } }
-  default_dihedral_bending_stiffness { f32: { 10.0 } }
-}
+Config {
+  Scene {
+    dt { f32: { 1 / 60 } }
+    gravity { vec3r: { x: 0, y: -9.81, z: 0 } }
+    paused { bool: { false } }
+    default_dihedral_bending_stiffness { f32: { 10.0 } }
+  }
 
-Config.Solver {
-  cg_max_iter { i32: { 100 } }
-  cg_tolerance { f32: { 0.00001 } }
+  Solver {
+    cg_max_iter { i32: { 100 } }
+    cg_tolerance { f32: { 0.00001 } }
+  }
 }
 
 const width = 50
@@ -101,6 +103,8 @@ DefaultCamera {
   }
 }
 
-graphics.ActiveCameraSource {
-  (graphics.ActiveCamera, DefaultCamera)
+graphics {
+  ActiveCameraSource {
+    (graphics.ActiveCamera, DefaultCamera)
+  }
 }

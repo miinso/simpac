@@ -165,6 +165,16 @@ inline void seed(flecs::world& ecs) {
         .build();
 }
 
+// the handles are globals and outlive the world. drop them while it is alive
+inline void clear() {
+    ambient = {};
+    directional = {};
+    point = {};
+    spot = {};
+    renderables = {};
+    shadow_casters = {};
+}
+
 } // namespace queries
 
 } // namespace graphics

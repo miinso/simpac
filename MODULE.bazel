@@ -105,8 +105,8 @@ bazel_dep(name = "google_benchmark", version = "1.10.0")
 http_archive(
     name = "flecs",
     build_file = "//third_party:flecs.BUILD",
-    strip_prefix = "flecs-4.1.5",
-    urls = ["https://github.com/SanderMertens/flecs/archive/refs/tags/v4.1.5.tar.gz"],
+    strip_prefix = "flecs-4.2.0",
+    urls = ["https://github.com/SanderMertens/flecs/archive/refs/tags/v4.2.0.tar.gz"],
 )
 
 ##

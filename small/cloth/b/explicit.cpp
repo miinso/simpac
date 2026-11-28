@@ -71,19 +71,7 @@ int main() {
     flecs::system clear_forces, apply_gravity, apply_spring_force;
     flecs::system integrate_position, integrate_velocity;
 
-    auto integrator = ecs.system("Explicit Euler")
-        .kind(sim::Simulate)
-        .run([&](flecs::iter&) {
-            const Real dt = props::dt.get<Real>();
-            sim::gravity = props::gravity.get<vec3r>().map();
-            clear_forces.run(dt);
-            apply_gravity.run(dt);
-            apply_spring_force.run(dt);
-            integrate_position.run(dt);
-            sim::bridge.scatter(sim::state_0);
-            integrate_velocity.run(dt);
-        });
-
+    auto integrator = ecs.entity("Explicit Euler");
     ecs.scope(integrator, [&] {
         clear_forces = ecs.system("Clear Forces")
             .kind(0)
@@ -105,6 +93,19 @@ int main() {
             .kind(0)
             .run(flow::integrate_velocity);
     });
+
+    ecs.system("Step")
+        .kind(sim::Simulate)
+        .run([=](flecs::iter&) {
+            const Real dt = props::dt.get<Real>();
+            sim::gravity = props::gravity.get<vec3r>().map();
+            clear_forces.run(dt);
+            apply_gravity.run(dt);
+            apply_spring_force.run(dt);
+            integrate_position.run(dt);
+            sim::bridge.scatter(sim::state_0);
+            integrate_velocity.run(dt);
+        });
 
     sim::load_scene(ecs, "assets/spring3.flecs");
 

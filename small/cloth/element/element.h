@@ -19,11 +19,11 @@ struct DistanceConstraint {
 
     static void meta(flecs::world& ecs) {
         ecs.component<DistanceConstraint>()
-            .member("v0", &DistanceConstraint::v0)
-            .member("v1", &DistanceConstraint::v1)
-            .member("rest_length", &DistanceConstraint::rest_length)
-            .member("stiffness", &DistanceConstraint::stiffness)
-            .member("lambda", &DistanceConstraint::lambda);
+            .member(&DistanceConstraint::v0, "v0")
+            .member(&DistanceConstraint::v1, "v1")
+            .member(&DistanceConstraint::rest_length, "rest_length")
+            .member(&DistanceConstraint::stiffness, "stiffness")
+            .member(&DistanceConstraint::lambda, "lambda");
     }
 };
 
@@ -36,13 +36,13 @@ struct Spring {
 
     static void meta(flecs::world& ecs) {
         ecs.component<Spring>()
-            .member("v0", &Spring::v0)
-            .member("v1", &Spring::v1)
-            .member("rest_length", &Spring::rest_length)
+            .member(&Spring::v0, "v0")
+            .member(&Spring::v1, "v1")
+            .member(&Spring::rest_length, "rest_length")
                 .range(0.0, 10.0)
-            .member("stiffness", &Spring::stiffness)
+            .member(&Spring::stiffness, "stiffness")
                 .range(0.0, 200000.0)
-            .member("damping", &Spring::damping)
+            .member(&Spring::damping, "damping")
                 .range(0.0, 10.0);
     }
 };
@@ -60,12 +60,12 @@ struct Triangle {
 
     static void meta(flecs::world& ecs) {
         ecs.component<Triangle>()
-            .member("v0", &Triangle::v0)
-            .member("v1", &Triangle::v1)
-            .member("v2", &Triangle::v2)
-            .member("thickness", &Triangle::thickness)
-            .member("mu", &Triangle::mu)
-            .member("lambda", &Triangle::lambda)
+            .member(&Triangle::v0, "v0")
+            .member(&Triangle::v1, "v1")
+            .member(&Triangle::v2, "v2")
+            .member(&Triangle::thickness, "thickness")
+            .member(&Triangle::mu, "mu")
+            .member(&Triangle::lambda, "lambda")
             // texture coords as individual members. names avoid collision
             // with v0/v1/v2 entity refs above.
             .member<float>("tu0", 1, offsetof(Triangle, uv) + 0 * sizeof(float))
@@ -87,12 +87,12 @@ struct Hinge {
 
     static void meta(flecs::world& ecs) {
         ecs.component<Hinge>()
-            .member("v0", &Hinge::v0)
-            .member("v1", &Hinge::v1)
-            .member("v2", &Hinge::v2)
-            .member("v3", &Hinge::v3)
-            .member("rest_angle", &Hinge::rest_angle)
-            .member("stiffness", &Hinge::stiffness);
+            .member(&Hinge::v0, "v0")
+            .member(&Hinge::v1, "v1")
+            .member(&Hinge::v2, "v2")
+            .member(&Hinge::v3, "v3")
+            .member(&Hinge::rest_angle, "rest_angle")
+            .member(&Hinge::stiffness, "stiffness");
     }
 };
 

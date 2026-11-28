@@ -26,7 +26,6 @@ cc_library(
             "-pthread",
         ],
     }),
-    defines = ["NDEBUG"],
     includes = ["distr"],
     linkopts = select({
         "@platforms//os:windows": [

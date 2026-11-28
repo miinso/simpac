@@ -60,17 +60,17 @@ inline bool update_drag_plane_normal_from_camera(T& pick, const Camera3D& cam) {
     return true;
 }
 
-inline void release_drag_pin(ParticleInteractionState& pick) {
+inline void release_drag_pin(flecs::iter& it, ParticleInteractionState& pick) {
     if (!pick.drag_added_pin) return;
     if (pick.pressed.is_alive()) {
         set_velocity_zero(pick.pressed);
         if (pick.pressed.has<IsPinned>())
-            pick.pressed.remove<IsPinned>();
+            pick.pressed.stage(it).remove<IsPinned>(); // stored handle: queue on the system stage
     }
     pick.drag_added_pin = false;
 }
 
-inline void release_drag_pins_tri(TriangleInteractionState& pick) {
+inline void release_drag_pins_tri(flecs::iter& it, TriangleInteractionState& pick) {
     if (!pick.drag_added_pins) return;
     if (pick.pressed.is_alive() && pick.pressed.has<Triangle>()) {
         const auto& tri = pick.pressed.get<Triangle>();
@@ -78,7 +78,7 @@ inline void release_drag_pins_tri(TriangleInteractionState& pick) {
         for (auto& v : verts) {
             if (v.is_alive()) {
                 set_velocity_zero(v);
-                if (v.has<IsPinned>()) v.remove<IsPinned>();
+                if (v.has<IsPinned>()) v.stage(it).remove<IsPinned>();
             }
         }
     }
@@ -120,7 +120,7 @@ inline void pick_particles(flecs::iter& it) {
 
     if (pick.pointer_pressed) {
         // reset any leftover drag state before starting a new gesture
-        detail::release_drag_pin(pick);
+        detail::release_drag_pin(it, pick);
         pick.pointer_down = true;
         pick.dragging = false;
         pick.drag_added_pin = false;
@@ -190,7 +190,7 @@ inline void pick_particles(flecs::iter& it) {
                 pick.selected = flecs::entity::null();
             }
         }
-        detail::release_drag_pin(pick);
+        detail::release_drag_pin(it, pick);
         pick.pointer_down = false;
         pick.dragging = false;
         pick.pressed = flecs::entity::null();
@@ -218,7 +218,7 @@ inline void drag_particles_kinematic(flecs::iter& it) {
     if (!pick.dragging || !pick.pressed.is_alive()) return;
 
     if (!pick.drag_added_pin) {
-        pick.pressed.add<IsPinned>();
+        pick.pressed.stage(it).add<IsPinned>();
         pick.drag_added_pin = true;
     }
 
@@ -246,7 +246,7 @@ inline void drag_particles_spring(flecs::iter& it) {
     if (!pick.dragging || !pick.pressed.is_alive()) return;
 
     if (pick.drag_added_pin) {
-        detail::release_drag_pin(pick);
+        detail::release_drag_pin(it, pick);
     }
 
     const Camera3D& cam = graphics::get_raylib_camera_const();
@@ -345,7 +345,7 @@ inline void pick_triangles(flecs::iter& it) {
     pick.hovered = hovered;
 
     if (pick.pointer_pressed && !particle_active) {
-        detail::release_drag_pins_tri(pick);
+        detail::release_drag_pins_tri(it, pick);
         pick.pointer_down = true;
         pick.dragging = false;
         pick.drag_added_pins = false;
@@ -420,7 +420,7 @@ inline void pick_triangles(flecs::iter& it) {
                 pick.selected = flecs::entity::null();
             }
         }
-        detail::release_drag_pins_tri(pick);
+        detail::release_drag_pins_tri(it, pick);
         pick.pointer_down = false;
         pick.dragging = false;
         pick.pressed = flecs::entity::null();
@@ -439,7 +439,7 @@ inline void drag_triangles_kinematic(flecs::iter& it) {
 
     if (!pick.drag_added_pins) {
         for (auto& v : verts) {
-            if (v.is_alive() && !v.has<IsPinned>()) v.add<IsPinned>();
+            if (v.is_alive() && !v.has<IsPinned>()) v.stage(it).add<IsPinned>();
         }
         pick.drag_added_pins = true;
     }
@@ -466,7 +466,7 @@ inline void drag_triangles_spring(flecs::iter& it) {
     if (!pick.dragging || !pick.pressed.is_alive()) return;
 
     if (pick.drag_added_pins) {
-        detail::release_drag_pins_tri(pick);
+        detail::release_drag_pins_tri(it, pick);
     }
 
     const Camera3D& cam = graphics::get_raylib_camera_const();
