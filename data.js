@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795875843015,
+  "lastUpdate": 1795875918356,
   "repoUrl": "https://github.com/miinso/simpac",
   "entries": {
     "cloth-implicit-euler": [
@@ -1260,6 +1260,48 @@ window.BENCHMARK_DATA = {
             "value": 104.01614904403687,
             "unit": "ms/iter",
             "extra": "iterations: 20\ncpu: 104.01161820000002 ms\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "46559594+miinso@users.noreply.github.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "0b90ca63e246bf257ab17e144437def40848432e",
+          "message": "chore: add commit-msg hook (#8)\n\nLong titles get cut on GitHub. Cap the title at 50 chars and body\nlines at 74.\n\n    git config core.hooksPath .githooks",
+          "timestamp": "2026-11-28T14:24:10Z",
+          "tree_id": "4a3434b6b49dcfea4cd1bbc26e83f73e445b87fb",
+          "url": "https://github.com/miinso/simpac/commit/0b90ca63e246bf257ab17e144437def40848432e"
+        },
+        "date": 1795875917689,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_ClothImplicit/50/real_time",
+            "value": 6.237150319033159,
+            "unit": "ms/iter",
+            "extra": "iterations: 331\ncpu: 6.236873987915407 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/100/real_time",
+            "value": 33.480743261484,
+            "unit": "ms/iter",
+            "extra": "iterations: 65\ncpu: 33.47910944615385 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/200/real_time",
+            "value": 150.42359488351005,
+            "unit": "ms/iter",
+            "extra": "iterations: 14\ncpu: 150.41576550000005 ms\nthreads: 1"
           }
         ]
       }
