@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795875918356,
+  "lastUpdate": 1795931147596,
   "repoUrl": "https://github.com/miinso/simpac",
   "entries": {
     "cloth-implicit-euler": [
@@ -1302,6 +1302,48 @@ window.BENCHMARK_DATA = {
             "value": 150.42359488351005,
             "unit": "ms/iter",
             "extra": "iterations: 14\ncpu: 150.41576550000005 ms\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "minseo.park.cs@gmail.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "committer": {
+            "email": "minseo.park.cs@gmail.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "distinct": true,
+          "id": "c02aab1a88802df7a8be9c31bc20f6364d42b6ca",
+          "message": "chore: bump flecs 4.1.5 -> 4.2.0\n\nPort code and scene scripts to the 4.2 breaking changes:\nhttps://github.com/SanderMertens/flecs/releases/tag/v4.2.0",
+          "timestamp": "2026-11-29T14:43:11+09:00",
+          "tree_id": "1fea3a6d83a68c6f5349adaa5ed70a044b547d78",
+          "url": "https://github.com/miinso/simpac/commit/c02aab1a88802df7a8be9c31bc20f6364d42b6ca"
+        },
+        "date": 1795931146599,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_ClothImplicit/50/real_time",
+            "value": 4.695416026645237,
+            "unit": "ms/iter",
+            "extra": "iterations: 450\ncpu: 4.6949693466666655 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/100/real_time",
+            "value": 23.904712012644563,
+            "unit": "ms/iter",
+            "extra": "iterations: 89\ncpu: 23.900053134831463 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/200/real_time",
+            "value": 104.55523729324341,
+            "unit": "ms/iter",
+            "extra": "iterations: 20\ncpu: 104.55051835000003 ms\nthreads: 1"
           }
         ]
       }
