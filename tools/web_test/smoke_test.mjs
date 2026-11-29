@@ -22,6 +22,11 @@ describe('Given the app is loaded in the browser', () => {
     });
   }
 
+  test('When it is served with the site headers, Then the page is cross origin isolated', async () => {
+    const { result } = await t.cdp('Runtime.evaluate', { expression: 'crossOriginIsolated' });
+    assert.equal(result.value, true);
+  });
+
   let last;
   test('When time passes, Then the canvas keeps changing', async () => {
     const first = last = await shot();

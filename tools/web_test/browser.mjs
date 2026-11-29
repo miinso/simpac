@@ -26,13 +26,20 @@ export async function open(argv) {
 
   // wasm_cc_binary names main.wasm as its output. the js loader sits next to it
   const files = { '/': hostHtml, '/main.wasm': appWasm, '/main.js': appWasm.replace(/[.]wasm$/, '.js') };
+  // same headers as the site (small/vue/vercel.json). they turn on cross
+  // origin isolation, which blocks any load that does not opt in
+  const isolation = {
+    'Cross-Origin-Opener-Policy': 'same-origin',
+    'Cross-Origin-Embedder-Policy': 'credentialless',
+    'Cross-Origin-Resource-Policy': 'cross-origin',
+  };
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm' };
   server = http.createServer((req, res) => {
     const url = req.url.split('?')[0];
     // the bridge is a folder of modules: /bridge/* comes from next to index.js
     const file = files[url] ?? (url.startsWith('/bridge/') ? path.join(path.dirname(bridgeJs), url.slice(8)) : '');
     if (!fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
-    res.writeHead(200, { 'Content-Type': types[path.extname(file)] });
+    res.writeHead(200, { 'Content-Type': types[path.extname(file)], ...isolation });
     fs.createReadStream(file).pipe(res);
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
