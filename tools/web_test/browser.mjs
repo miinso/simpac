@@ -1,6 +1,8 @@
-// shared harness for browser tests: serves one wasm app behind a host page,
-// starts headless chrome, and hands back a cdp connection plus the page
-// console. tests load this by path (argv[2]); the rest of argv is theirs.
+// shared harness for browser tests. three pieces, each usable alone:
+//   serve(lookup)   static file server with the site's headers
+//   launch(chrome)  headless chrome with a cdp connection and the page console
+//   open(argv)      both, set up for one wasm app behind a host page
+// tests load this by path (argv[2]); the rest of argv is theirs.
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -9,43 +11,51 @@ import path from 'node:path';
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// argv after the harness path: <chrome> <host.html> <bridge/index.js> <main.wasm> [extra...]
-export async function open(argv) {
-  const [chromePath, hostHtml, bridgeJs, appWasm, ...extra] = argv;
+// poll until pred() holds. false if it never did
+export async function until(pred, timeout = 5000) {
+  for (const t0 = Date.now(); Date.now() - t0 < timeout; await sleep(25)) if (await pred()) return true;
+  return false;
+}
+
+// same headers as the site (small/vue/vercel.json). they turn on cross origin
+// isolation, which blocks any load that does not opt in
+const isolation = {
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Embedder-Policy': 'credentialless',
+  'Cross-Origin-Resource-Policy': 'cross-origin',
+};
+const types = {
+  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.wasm': 'application/wasm', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
+};
+
+// lookup(url path) returns the file to send, or nothing for a 404
+export async function serve(lookup) {
+  const hits = {}; // requests per path
+  const missing = []; // paths answered with 404
+  const server = http.createServer((req, res) => {
+    const url = decodeURIComponent(req.url.split('?')[0]);
+    hits[url] = (hits[url] || 0) + 1;
+    const file = lookup(url);
+    if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) { missing.push(url); res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream', ...isolation });
+    fs.createReadStream(file).pipe(res);
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  return { origin: `http://127.0.0.1:${server.address().port}`, hits, missing, close: () => server.close() };
+}
+
+export async function launch(chromePath) {
   const verbose = !!process.env.TEST_VERBOSE; // echo the page console
 
-  let chrome, server, profile;
+  let chrome, profile;
   const close = () => {
     try { chrome?.kill(); } catch {}
-    try { server?.close(); } catch {}
     try { fs.rmSync(profile, { recursive: true, force: true }); } catch {}
   };
   const die = (msg) => { console.log('FAIL: ' + msg); close(); process.exit(1); };
   // hard stop. a stuck browser must never hang the test
   setTimeout(() => die('watchdog: test did not finish in 90s'), 90000).unref();
-
-  // wasm_cc_binary names main.wasm as its output. the js loader sits next to it
-  const files = { '/': hostHtml, '/main.wasm': appWasm, '/main.js': appWasm.replace(/[.]wasm$/, '.js') };
-  // same headers as the site (small/vue/vercel.json). they turn on cross
-  // origin isolation, which blocks any load that does not opt in
-  const isolation = {
-    'Cross-Origin-Opener-Policy': 'same-origin',
-    'Cross-Origin-Embedder-Policy': 'credentialless',
-    'Cross-Origin-Resource-Policy': 'cross-origin',
-  };
-  const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm' };
-  const hits = {}; // requests per path
-  server = http.createServer((req, res) => {
-    const url = req.url.split('?')[0];
-    hits[url] = (hits[url] || 0) + 1;
-    // the bridge is a folder of modules: /bridge/* comes from next to index.js
-    const file = files[url] ?? (url.startsWith('/bridge/') ? path.join(path.dirname(bridgeJs), url.slice(8)) : '');
-    if (!fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
-    res.writeHead(200, { 'Content-Type': types[path.extname(file)], ...isolation });
-    fs.createReadStream(file).pipe(res);
-  });
-  await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  const origin = `http://127.0.0.1:${server.address().port}`;
 
   profile = fs.mkdtempSync(path.join(os.tmpdir(), 'web-test-'));
   chrome = spawn(chromePath, [
@@ -69,7 +79,7 @@ export async function open(argv) {
   const listeners = []; // called with every cdp event
   let nextId = 0;
   const pending = new Map();
-  const lines = []; // every console line since the last load()
+  const lines = []; // every console line. tests clear it when they start over
   ws.addEventListener('message', (ev) => {
     const m = JSON.parse(ev.data);
     if (m.method) for (const f of listeners) f(m);
@@ -89,25 +99,6 @@ export async function open(argv) {
   });
   await cdp('Runtime.enable');
   await cdp('Page.enable');
-
-  // wait for the host page to say the app is up. returns the ms it took
-  async function ready(t0 = Date.now()) {
-    while (!lines.includes('[host] ready')) {
-      if (Date.now() - t0 > 20000) die('app never became ready\n' + lines.slice(-15).join('\n'));
-      await sleep(10);
-    }
-    return Date.now() - t0;
-  }
-
-  // (re)load the host page and wait for the app. dpr is the device pixel
-  // ratio, ratio is canvas pixels per css pixel. returns the load time in ms
-  async function load(dpr = 1, ratio = dpr) {
-    lines.length = 0;
-    await cdp('Emulation.setDeviceMetricsOverride', { width: 800, height: 600, deviceScaleFactor: dpr, mobile: false });
-    const t0 = Date.now();
-    await cdp('Page.navigate', { url: `${origin}/?ratio=${ratio}` });
-    return ready(t0);
-  }
 
   // run js in the page. a promise is awaited
   const evaluate = async (expression) =>
@@ -142,14 +133,43 @@ export async function open(argv) {
   // slower and uneven: a cloth restart takes 0.15 s on a gpu, 1 to 1.6 s without
   const softwareGpu = async () => /swiftshader|llvmpipe|software/i.test(await gpu());
 
+  return { cdp, listeners, lines, evaluate, memory, gpu, softwareGpu, close, die };
+}
+
+// one wasm app behind a host page.
+// argv after the harness path: <chrome> <host.html> <bridge/index.js> <main.wasm> [extra...]
+export async function open(argv) {
+  const [chromePath, hostHtml, bridgeJs, appWasm, ...extra] = argv;
+
+  // wasm_cc_binary names main.wasm as its output. the js loader sits next to it
+  const files = { '/': hostHtml, '/main.wasm': appWasm, '/main.js': appWasm.replace(/[.]wasm$/, '.js') };
+  // the bridge is a folder of modules: /bridge/* comes from next to index.js
+  const server = await serve((url) => files[url] ?? (url.startsWith('/bridge/') && path.join(path.dirname(bridgeJs), url.slice(8))));
+  const browser = await launch(chromePath);
+  const { cdp, lines, die } = browser;
+  const close = () => { browser.close(); server.close(); };
+
+  // wait for the host page to say the app is up. returns the ms it took
+  async function ready(t0 = Date.now()) {
+    while (!lines.includes('[host] ready')) {
+      if (Date.now() - t0 > 20000) die('app never became ready\n' + lines.slice(-15).join('\n'));
+      await sleep(10);
+    }
+    return Date.now() - t0;
+  }
+
+  // (re)load the host page and wait for the app. dpr is the device pixel
+  // ratio, ratio is canvas pixels per css pixel. returns the load time in ms
+  async function load(dpr = 1, ratio = dpr) {
+    lines.length = 0;
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 800, height: 600, deviceScaleFactor: dpr, mobile: false });
+    const t0 = Date.now();
+    await cdp('Page.navigate', { url: `${server.origin}/?ratio=${ratio}` });
+    return ready(t0);
+  }
+
   // lines the host page marks as errors, or uncaught page exceptions
   const errors = () => lines.filter((l) => l.startsWith('[err]') || l.startsWith('[exception]'));
 
-  return { cdp, listeners, lines, load, ready, evaluate, memory, gpu, softwareGpu, hits, errors, close, die, extra };
-}
-
-// poll until pred() holds. false if it never did
-export async function until(pred, timeout = 5000) {
-  for (const t0 = Date.now(); Date.now() - t0 < timeout; await sleep(25)) if (pred()) return true;
-  return false;
+  return { ...browser, load, ready, errors, close, hits: server.hits, extra };
 }
