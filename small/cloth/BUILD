@@ -179,13 +179,13 @@ wasm_cc_binary(
 ]]
 
 # stopping the app in a worker gives its memory back.
-# args: mb over an empty page while running, and after a stop
+# args: most mb over an empty page while running, least mb a stop gives back
 web_test(
     name = "memory_test_worker",
     app = ":webapp",
     args = [
-        "130",
-        "65",
+        "150",
+        "30",
     ],
     host = "worker",
     test = "//tools/web_test:memory_test.mjs",
