@@ -10,7 +10,21 @@
 //     ['string', 'string', 'string'], 'GET', '/query?expr=Tag', '');
 //
 // worker.js is the other half. urls must be absolute or relative to the page.
+// pass null as the wasm url for a single-file build.
 import { attachInput } from './input.js';
+
+// compiled wasm by url, held by the page. a worker that ends takes its
+// compiled code with it, so without this every restart compiles from cold.
+// with it, a restart or a second canvas of the same app reuses the code
+const compiled = new Map();
+function compile(url) {
+  if (!compiled.has(url)) {
+    const module = WebAssembly.compileStreaming(fetch(url));
+    module.catch(() => compiled.delete(url)); // let a later start try again
+    compiled.set(url, module);
+  }
+  return compiled.get(url);
+}
 
 export class SimpacWorker {
   constructor(canvas, wasmUrl, scriptUrl, options = {}) {
@@ -47,16 +61,24 @@ export class SimpacWorker {
     this.worker.onmessage = (e) => this._onMessage(e.data);
 
     const { exports, cwrap, moduleFactoryName, webglContextAttributes } = this.options;
-    this.worker.postMessage({
+    const worker = this.worker;
+    worker.postMessage({
       type: 'init',
       payload: {
         // the worker resolves urls against its own location, not the page's
         scriptUrl: new URL(this.scriptUrl, location.href).href,
-        wasmUrl: this.wasmUrl && new URL(this.wasmUrl, location.href).href,
+        hasWasm: !!this.wasmUrl, // no wasm url = single-file build, wasm is in the script
         canvas: offscreen,
         exports, cwrap, moduleFactoryName, webglContextAttributes,
       },
     }, [offscreen]);
+    // the wasm compiles here while the worker loads the script
+    if (this.wasmUrl) {
+      compile(new URL(this.wasmUrl, location.href).href).then(
+        (module) => worker.postMessage({ type: 'wasm', payload: module }),
+        (err) => this.options.onError('Failed to compile wasm', String(err)),
+      );
+    }
 
     if (this.options.enableInput) {
       this._detachInput = attachInput(this.canvas, (type, payload) => this.worker?.postMessage({ type, payload }), this.options);

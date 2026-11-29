@@ -15,7 +15,11 @@ async function loadScript(url) {
   (0, eval)((await response.text()) + '\n//# sourceURL=' + url);
 }
 
-async function init({ scriptUrl, wasmUrl, canvas, exports, cwrap, moduleFactoryName, webglContextAttributes }) {
+// the compiled wasm, sent by the page once it has it
+let gotWasm;
+const wasm = new Promise((resolve) => { gotWasm = resolve; });
+
+async function init({ scriptUrl, hasWasm, canvas, exports, cwrap, moduleFactoryName, webglContextAttributes }) {
   dom.setCanvas(canvas);
   rpc.allow(exports, cwrap);
 
@@ -28,12 +32,20 @@ async function init({ scriptUrl, wasmUrl, canvas, exports, cwrap, moduleFactoryN
   const config = {
     canvas,
     webglContextAttributes: webglContextAttributes || undefined,
-    locateFile: (path) => (path.endsWith('.wasm') && wasmUrl ? wasmUrl : new URL(path, scriptUrl).toString()),
+    locateFile: (path) => new URL(path, scriptUrl).toString(),
     print: (text) => send('log', { text }),
     printErr: (text) => send('error', { message: text }),
     // non-modular builds have no factory. this is their only ready signal
     onRuntimeInitialized: () => { if (!usedFactory) ready(self.Module); },
   };
+  // instantiate the module the page compiled, in place of emscripten's own fetch
+  if (hasWasm) {
+    config.instantiateWasm = (imports, done) => {
+      wasm.then((module) => WebAssembly.instantiate(module, imports).then((instance) => done(instance, module)))
+        .catch((err) => send('error', { message: 'Failed to instantiate wasm', detail: String(err) }));
+      return {};
+    };
+  }
   self.Module = config;
 
   try {
@@ -78,6 +90,7 @@ self.onmessage = ({ data: { type, payload } }) => {
   else if (type === 'size') dom.setSize(payload);
   else if (rpc.handles(type)) rpc.handle(type, payload);
   else if (type === 'init') init(payload);
+  else if (type === 'wasm') gotWasm(payload);
   else if (type === 'stats') send('stats', stats());
   else if (type === 'shutdown') shutdown();
 };

@@ -45,6 +45,11 @@ describe('Given the app running in a worker', () => {
     assert.ok(late - early < MAX_GROWTH_MB, `grew from ${early} to ${late} mb`);
   });
 
+  // the page holds the compiled module, so a restart does not compile again
+  test('When it has been restarted many times, Then the wasm was fetched once', () => {
+    assert.equal(t.hits['/main.wasm'], 1);
+  });
+
   test('When it is restarted, Then it is ready again within 1 s', async (ctx) => {
     const ms = await restart();
     ctx.diagnostic(`restart took ${ms} ms`);

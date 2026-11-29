@@ -34,8 +34,10 @@ export async function open(argv) {
     'Cross-Origin-Resource-Policy': 'cross-origin',
   };
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm' };
+  const hits = {}; // requests per path
   server = http.createServer((req, res) => {
     const url = req.url.split('?')[0];
+    hits[url] = (hits[url] || 0) + 1;
     // the bridge is a folder of modules: /bridge/* comes from next to index.js
     const file = files[url] ?? (url.startsWith('/bridge/') ? path.join(path.dirname(bridgeJs), url.slice(8)) : '');
     if (!fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
@@ -136,7 +138,7 @@ export async function open(argv) {
   // lines the host page marks as errors, or uncaught page exceptions
   const errors = () => lines.filter((l) => l.startsWith('[err]') || l.startsWith('[exception]'));
 
-  return { cdp, lines, load, ready, evaluate, memory, gpu, errors, close, die, extra };
+  return { cdp, lines, load, ready, evaluate, memory, gpu, hits, errors, close, die, extra };
 }
 
 // poll until pred() holds. false if it never did
