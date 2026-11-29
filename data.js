@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795949503760,
+  "lastUpdate": 1795949744641,
   "repoUrl": "https://github.com/miinso/simpac",
   "entries": {
     "cloth-implicit-euler": [
@@ -1680,6 +1680,48 @@ window.BENCHMARK_DATA = {
             "value": 74.32404057732944,
             "unit": "ms/iter",
             "extra": "iterations: 29\ncpu: 74.3163722068965 ms\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "46559594+miinso@users.noreply.github.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "75a768e110090fbc19ec368e99b0716a7c058645",
+          "message": "refactor: split, test and speed up bridge (#13)\n\n* refactor: split worker bridge into modules\n\nThe bridge moves from one file with the worker as a string to plain\nes modules in web/bridge, started as a module worker. The app script\nstays classic, so the worker fetches it and runs it as global code.\n\n* fix: stop prefetching the wasm in the worker\n\nAn app built with assertions aborts when wasmBinary is passed but not\nlisted in INCOMING_MODULE_JS_API. locateFile already points the loader\nat the wasm, so the test server now serves main.wasm for real.\n\n* test: unit tests for the worker bridge\n\nRun with node --test through bazel, no browser and no wasm:\nbazel test //web/bridge:unit_test\n\n* test: name unit tests Given/When/Then\n\nGherkin keywords are capitalized: Given, When, Then.\n\n* test: move browser tests to node:test\n\nThe hand-written check loop and ok/FAIL printing go away. Steps are\nnamed Given/When/Then and grouped by device with describe.\n\n* test: find runfiles with the bazel launcher\n\nsh_test's use_bash_launcher provides rlocation, so run.sh no longer\ncarries its own manifest lookup.\n\n* build: pin node 22 for js tests\n\nTests ran whatever node was on PATH. The toolchain has its own name,\nso emsdk keeps the node it asked for.\n\n* test: serve the site's isolation headers\n\nThe test server now sends the COOP, COEP and CORP headers from\nsmall/vue/vercel.json, and the smoke test checks the page is cross\norigin isolated. Main and worker hosts both load under them.\n\n* test: cover a 1x canvas on a 2x screen\n\nSimpac.vue keeps the canvas at 1x on desktop, whatever the screen is.\nThe hosts take the canvas ratio as a parameter. The harness also learns\nto time a load, restart the worker app and read process memory.\n\n* test: fail a smoke test on a slow load\n\nNavigation to the first resize must take under 3 s. It takes about\n1 s for cloth here. The measured time is printed on every run.\n\n* test: restarting a worker app frees memory\n\nSix stop/start cycles must not grow the page process, read from the\nos. Skipping terminate grows it by about 60 mb per cycle, which the\ntest catches. This is why the worker path exists.\n\n* build: wasm config defaults to opt\n\nWhat ships is optimized, and the browser tests time the load. An\nunoptimized cloth takes twice as long to come up. -c dbg still wins.\n\n* test: tighten load and restart budgets to 1 s\n\nCloth loads in about 0.45 s and restarts in about 0.35 s. Browser tests\nnow run one at a time, since a second chrome skews the timing.\n\n* test: draw with the real gpu when there is one\n\nSoftware rendering made a webgl context in a worker cost about\n300 ms, which hid everything else in the load time. The smoke test\nprints which renderer it ran on.\n\n* test: host hooks move to window.app\n\nwindow.stop is a browser builtin, so a check for it passed on the\nmain thread host too.\n\n* perf: build the cloth wasm as its own file\n\nWithout SINGLE_FILE the browser compiles the wasm while it downloads.\nOn a GTX 1660 Ti the worker load goes from about 400 to 340 ms and the\nrestart from about 390 to 300 ms. main.wasm now ships next to main.js.\n\n* perf: build the polyfill wasm as its own file\n\nSame as cloth: no SINGLE_FILE, so the wasm can compile while it\ndownloads and the page can hold the compiled module.\n\n* perf: page keeps the compiled wasm for workers\n\nA worker that ends takes its compiled code with it, so every restart\nran cold code: the same scene load took 125 ms in a worker and 70 ms\non the main thread. The page now compiles the wasm once per url and\nhands the module to each worker. Cloth restarts in about 150 ms, down\nfrom 280. A test checks the wasm is fetched once over many restarts.\n\n* tools: cpu profile of an app load, by function\n\nprofile.mjs attaches to the worker before its first instruction and\nprints where the load time went. This is how the cold wasm code after\na worker restart was found. small/cloth/BUILD has the command.\n\n* test: track app memory against an empty page\n\nThe memory test now also limits what an app adds to an empty page\nwhile it runs and after it stops, and prints both. It runs on polyfill\ntoo: a near-empty app shows what any app costs. cloth adds about 95 mb\nrunning and 44 stopped, polyfill 47 and 42.\n\n* fix: declare polyfill's embedded files as inputs\n\nThe link reads resources/fonts through --embed-file but did not list\nthem, so it failed in the linux sandbox. Windows has no sandbox and\nnever noticed.\n\n* test: skip time limits under software rendering\n\nWithout a gpu a cloth restart takes 1 to 1.6 s on linux, against\n0.15 s with one. The time is still printed, and the test shows as\nskipped, not passed.\n\n* test: split the harness into three pieces\n\nserve() is a static server with the site headers, launch() is chrome\nwith cdp, and open() puts both behind one wasm app as before. The site\ntest needs the first two without an app.\n\n* site: fresh cloth and polyfill builds, wasm-url\n\nThe builds in docs/public were from March. The new ones ship main.wasm\nnext to main.js, and the two pages pass wasm-url so the page compiles\nthe wasm once and keeps it across visits.\n\n* test: acceptance test for the site\n\nBuilds the site with vitepress, serves it with the vercel headers and\nopens the pages that mount an app: ready, drawing, isolated, wasm\nfetched once, and ready again after leaving and coming back. Not\nhermetic, it uses small/vue/node_modules.\n\n  bazel test //small/vue:site_test",
+          "timestamp": "2026-11-29T19:54:27+09:00",
+          "tree_id": "ffc3ec601be5ea7a21e6641fbe9e83ed05a51de7",
+          "url": "https://github.com/miinso/simpac/commit/75a768e110090fbc19ec368e99b0716a7c058645"
+        },
+        "date": 1795949744124,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_ClothImplicit/50/real_time",
+            "value": 6.653443822320902,
+            "unit": "ms/iter",
+            "extra": "iterations: 318\ncpu: 6.653000213836477 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/100/real_time",
+            "value": 30.214078184487164,
+            "unit": "ms/iter",
+            "extra": "iterations: 69\ncpu: 30.21140528985508 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/200/real_time",
+            "value": 129.75625693798065,
+            "unit": "ms/iter",
+            "extra": "iterations: 16\ncpu: 129.74597975 ms\nthreads: 1"
           }
         ]
       }
