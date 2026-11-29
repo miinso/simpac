@@ -26,6 +26,7 @@ def web_test(name, test, app, host, args = []):
     """Runs a node test script against a wasm app in headless chrome.
 
     manual + wasm: only an explicit run builds the wasm and fetches chrome.
+    exclusive: one at a time.
 
         bazel test --config=wasm //pkg:name
 
@@ -51,7 +52,9 @@ def web_test(name, test, app, host, args = []):
             "//tools/web_test:chrome_files",
             "//web/bridge",
         ],
+        # exclusive: the tests time the app. a second chrome next to it skews that
         tags = [
+            "exclusive",
             "manual",
             "wasm",
         ],

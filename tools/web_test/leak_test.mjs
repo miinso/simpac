@@ -45,10 +45,10 @@ describe('Given the app running in a worker', () => {
     assert.ok(late - early < MAX_GROWTH_MB, `grew from ${early} to ${late} mb`);
   });
 
-  test('When it is restarted, Then it is ready again within 3 s', async (ctx) => {
+  test('When it is restarted, Then it is ready again within 1 s', async (ctx) => {
     const ms = await restart();
     ctx.diagnostic(`restart took ${ms} ms`);
-    assert.ok(ms < 3000, `restart took ${ms} ms`);
+    assert.ok(ms < 1000, `restart took ${ms} ms`);
   });
 
   test('When the run ends, Then the app and the page reported no errors', () => {

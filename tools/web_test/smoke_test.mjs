@@ -15,10 +15,10 @@ describe('Given the app is loaded in the browser', () => {
   // kill, do not ask. waiting on the browser can hang
   after(() => t.close());
 
-  // navigation to the app's first resize. about 1 s here for cloth
-  test('When it loads, Then it is ready within 3 s', (ctx) => {
+  // navigation to the app's first resize. 1 s is the budget
+  test('When it loads, Then it is ready within 1 s', (ctx) => {
     ctx.diagnostic(`load took ${loadMs} ms`);
-    assert.ok(loadMs < 3000, `load took ${loadMs} ms`);
+    assert.ok(loadMs < 1000, `load took ${loadMs} ms`);
   });
 
   // each extra argument is text some console line must contain
