@@ -16,6 +16,7 @@ Status: `{{ status }}`
 
 <Simpac
   :src="appSrc"
+  wasm-url="/polyfill/main.wasm"
   aspect-ratio="4:3"
   @ready="status = 'ready'"
   @error="(msg) => status = msg"

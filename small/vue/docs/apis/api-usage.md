@@ -47,6 +47,7 @@ Systems: `{{ systemCount }}`
 <Simpac
   ref="appRef"
   :src="appSrc"
+  wasm-url="/cloth/main.wasm"
   aspect-ratio="16:9"
   :cwrap="['flecs_explorer_request']"
   @ready="onReady"
