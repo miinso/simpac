@@ -56,3 +56,16 @@ wasm_cc_binary(
     "main",
     "worker",
 ]]
+
+# the near-empty app: what any app costs before it does anything.
+# args: mb over an empty page while running, and after a stop
+web_test(
+    name = "memory_test_worker",
+    app = ":webapp",
+    args = [
+        "70",
+        "60",
+    ],
+    host = "worker",
+    test = "//tools/web_test:memory_test.mjs",
+)

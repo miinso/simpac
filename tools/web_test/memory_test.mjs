@@ -1,12 +1,16 @@
-// stopping an app in a worker must give its memory back. this is the reason
-// the worker path exists: a wasm app dropped on the main thread keeps its heap.
-// usage: node leak_test.mjs <browser.mjs> <chrome> <host_worker.html> <bridge/index.js> <main.wasm>
+// what an app in a worker costs in memory, and that stopping it gives the
+// memory back. giving it back is the reason the worker path exists: a wasm
+// app dropped on the main thread keeps its heap.
+// usage: node memory_test.mjs <browser.mjs> <chrome> <host_worker.html> <bridge/index.js> <main.wasm>
+//          <max mb while running> <max mb after a stop>
+// both limits count from an empty page.
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 const { open, sleep } = await import(pathToFileURL(process.argv[2]));
 const t = await open(process.argv.slice(3));
+const [maxRunningMb, maxStoppedMb] = t.extra.map(Number);
 
 const CYCLES = 6;
 // an app that is never stopped piles up about 60 mb per cycle here (cloth).
@@ -19,17 +23,40 @@ const settled = async () => {
   await sleep(500);
   return Math.round(await t.memory());
 };
-const restart = async () => {
-  await t.evaluate('app.stop()');
+const start = async () => {
   t.lines.length = 0;
   await t.evaluate('app.start()');
   return t.ready();
 };
+const restart = async () => {
+  await t.evaluate('app.stop()');
+  return start();
+};
 
 describe('Given the app running in a worker', () => {
-  before(() => t.load(1));
+  let empty; // the page before any app
+  before(async () => {
+    empty = await settled();
+    await t.load(1);
+  });
   // kill, do not ask. waiting on the browser can hang
   after(() => t.close());
+
+  test(`When it runs, Then it takes at most ${maxRunningMb} mb more than an empty page`, async (ctx) => {
+    const mb = await settled() - empty;
+    ctx.diagnostic(`empty page ${empty} mb, running app +${mb} mb`);
+    assert.ok(mb <= maxRunningMb, `running app takes +${mb} mb`);
+  });
+
+  // what stays is the page, the bridge and the compiled wasm (about 8 mb for
+  // cloth), kept so the next start is fast
+  test(`When it is stopped, Then at most ${maxStoppedMb} mb stay behind`, async (ctx) => {
+    await t.evaluate('app.stop()');
+    const mb = await settled() - empty;
+    await start();
+    ctx.diagnostic(`stopped app leaves +${mb} mb`);
+    assert.ok(mb <= maxStoppedMb, `stopped app leaves +${mb} mb`);
+  });
 
   test(`When it is stopped and started ${CYCLES} times, Then memory does not pile up`, async (ctx) => {
     // one cycle first: the first start pays one-off costs
@@ -40,7 +67,7 @@ describe('Given the app running in a worker', () => {
       seen.push(await settled());
     }
     ctx.diagnostic(`mb after each restart: ${seen.join(', ')}`);
-    // single readings swing by 30 mb. the low points do not, and a leak lifts them
+    // single readings can swing by 30 mb. the low points do not, and a leak lifts them
     const [early, late] = [Math.min(...seen.slice(0, 3)), Math.min(...seen.slice(-3))];
     assert.ok(late - early < MAX_GROWTH_MB, `grew from ${early} to ${late} mb`);
   });

@@ -178,12 +178,17 @@ wasm_cc_binary(
     "worker",
 ]]
 
-# stopping the app in a worker gives its memory back
+# stopping the app in a worker gives its memory back.
+# args: mb over an empty page while running, and after a stop
 web_test(
-    name = "leak_test_worker",
+    name = "memory_test_worker",
     app = ":webapp",
+    args = [
+        "130",
+        "65",
+    ],
     host = "worker",
-    test = "//tools/web_test:leak_test.mjs",
+    test = "//tools/web_test:memory_test.mjs",
 )
 
 # where the load time goes, by function:

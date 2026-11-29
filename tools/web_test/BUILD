@@ -5,7 +5,7 @@ exports_files([
     "host_main.html",
     "host_worker.html",
     "run.sh",
-    "leak_test.mjs",
+    "memory_test.mjs",
     "profile.mjs",
     "smoke_test.mjs",
 ])
@@ -38,10 +38,11 @@ test_suite(
         "wasm",
     ],
     tests = [
-        "//small/cloth:leak_test_worker",
+        "//small/cloth:memory_test_worker",
         "//small/cloth:smoke_test_main",
         "//small/cloth:smoke_test_worker",
         "//small/polyfill:input_test_main",
         "//small/polyfill:input_test_worker",
+        "//small/polyfill:memory_test_worker",
     ],
 )
