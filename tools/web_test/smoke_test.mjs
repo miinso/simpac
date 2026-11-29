@@ -18,6 +18,7 @@ describe('Given the app is loaded in the browser', () => {
   // navigation to the app's first resize. 1 s is the budget
   test('When it loads, Then it is ready within 1 s', async (ctx) => {
     ctx.diagnostic(`load took ${loadMs} ms on ${await t.gpu()}`);
+    if (await t.softwareGpu()) return ctx.skip('software rendering, the time means nothing');
     assert.ok(loadMs < 1000, `load took ${loadMs} ms`);
   });
 

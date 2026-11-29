@@ -80,6 +80,7 @@ describe('Given the app running in a worker', () => {
   test('When it is restarted, Then it is ready again within 1 s', async (ctx) => {
     const ms = await restart();
     ctx.diagnostic(`restart took ${ms} ms`);
+    if (await t.softwareGpu()) return ctx.skip('software rendering, the time means nothing');
     assert.ok(ms < 1000, `restart took ${ms} ms`);
   });
 

@@ -138,10 +138,14 @@ export async function open(argv) {
     return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'unknown';
   })()`);
 
+  // time limits only hold on a real gpu. software rendering is several times
+  // slower and uneven: a cloth restart takes 0.15 s on a gpu, 1 to 1.6 s without
+  const softwareGpu = async () => /swiftshader|llvmpipe|software/i.test(await gpu());
+
   // lines the host page marks as errors, or uncaught page exceptions
   const errors = () => lines.filter((l) => l.startsWith('[err]') || l.startsWith('[exception]'));
 
-  return { cdp, listeners, lines, load, ready, evaluate, memory, gpu, hits, errors, close, die, extra };
+  return { cdp, listeners, lines, load, ready, evaluate, memory, gpu, softwareGpu, hits, errors, close, die, extra };
 }
 
 // poll until pred() holds. false if it never did
