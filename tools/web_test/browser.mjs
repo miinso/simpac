@@ -51,7 +51,12 @@ export async function launch(chromePath) {
   let chrome, profile;
   const close = () => {
     try { chrome?.kill(); } catch {}
-    try { fs.rmSync(profile, { recursive: true, force: true }); } catch {}
+    // chrome's children hold the profile for a moment after the kill (windows)
+    try {
+      fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    } catch (err) {
+      console.log(`warning: profile left behind at ${profile}: ${err.message}`);
+    }
   };
   const die = (msg) => { console.log('FAIL: ' + msg); close(); process.exit(1); };
   // hard stop. a stuck browser must never hang the test
@@ -67,13 +72,19 @@ export async function launch(chromePath) {
   ], { stdio: 'ignore' });
   chrome.on('error', (e) => die('cannot start chrome: ' + e.message));
 
-  let port;
-  for (let i = 0; i < 100 && !port; i++) {
-    try { port = fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch { await sleep(100); }
-  }
+  // the port file exists before it is written, and the page comes a moment after the port
+  let port, page;
+  await until(() => {
+    try { port = fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch {}
+    return port;
+  }, 10000);
   if (!port) die('chrome did not open a debugging port');
-  const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
-  const ws = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl);
+  await until(async () => {
+    const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+    return page = targets.find((t) => t.type === 'page');
+  }, 10000);
+  if (!page) die('chrome did not open a page');
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener('open', r));
 
   const listeners = []; // called with every cdp event
