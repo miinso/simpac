@@ -12,6 +12,8 @@
 // worker.js is the other half, protocol.js lists the messages between the two.
 // urls must be absolute or relative to the page.
 // pass null as the wasm url for a single-file build.
+// a canvas can be handed to a worker once: to run again after terminate(),
+// make a new SimpacWorker on a new canvas.
 import { attachInput } from './input.js';
 import { route } from './protocol.js';
 
@@ -78,6 +80,9 @@ export class SimpacWorker {
     const offscreen = this.canvas.transferControlToOffscreen();
     this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
     this.worker.onmessage = (e) => route(this._reports, e.data, (type) => o.onError('unknown report', String(type)));
+    // a worker module that fails to load, or a throw nothing caught. no report comes for these
+    this.worker.onerror = (e) => o.onError('Worker failed', e.message || 'could not load the worker');
+    this.worker.onmessageerror = () => o.onError('Worker failed', 'a message could not be read');
 
     const { exports, cwrap, moduleFactoryName, webglContextAttributes } = o;
     const worker = this.worker;
@@ -99,9 +104,7 @@ export class SimpacWorker {
       );
     }
 
-    if (o.enableInput) {
-      this._detachInput = attachInput(this.canvas, (type, payload) => this.worker?.postMessage({ type, payload }), o);
-    }
+    this._detachInput = attachInput(this.canvas, (type, payload) => this.worker?.postMessage({ type, payload }), o);
   }
 
   _request(type, payload) {

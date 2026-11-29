@@ -106,6 +106,13 @@ for (const [dpr, ratio] of [[1, 1], [2, 2], [2, 1]]) describe(`Given a ${dpr}x s
       await key('keyUp', 'a', 'KeyA', 65);
       await sees((s) => s.key === '65');
     });
+    // the keyup of a held key never reaches a canvas that lost focus
+    test('When the canvas loses focus with space held, Then space goes up', async () => {
+      await key('rawKeyDown', ' ', 'Space', 32);
+      await sees((s) => s.space === '1');
+      await cdp('Runtime.evaluate', { expression: "document.getElementById('canvas').blur()" });
+      await sees((s) => s.space === '0');
+    });
   });
 
   // raylib wants a few frames of movement before it calls it a drag or pinch

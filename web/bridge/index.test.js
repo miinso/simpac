@@ -16,25 +16,31 @@ class FakeWorker {
   report(type, payload) { this.onmessage({ data: { type, payload } }); }
   sent(type) { return this.posted.filter((m) => m.type === type).map((m) => m.payload); }
 }
+const globals = ['Worker', 'location', 'fetch', 'window'];
 const real = {};
 let compiles;
 beforeEach(() => {
-  for (const k of ['Worker', 'location', 'fetch']) real[k] = globalThis[k];
+  for (const k of globals) real[k] = globalThis[k];
   real.compileStreaming = WebAssembly.compileStreaming;
   FakeWorker.made = [];
   compiles = 0;
   globalThis.Worker = FakeWorker;
+  globalThis.window = Object.assign(new EventTarget(), { document: new EventTarget(), innerWidth: 1000 });
   globalThis.location = { href: 'http://site/docs/page' };
   globalThis.fetch = async (url) => url;
   WebAssembly.compileStreaming = async (source) => { compiles++; return { compiledFrom: await source }; };
 });
 afterEach(() => {
-  for (const k of ['Worker', 'location', 'fetch']) globalThis[k] = real[k];
+  for (const k of globals) globalThis[k] = real[k];
   WebAssembly.compileStreaming = real.compileStreaming;
 });
 
 const offscreen = { offscreen: true };
-const canvas = () => ({ style: {}, transferControlToOffscreen: () => offscreen });
+const canvas = () => Object.assign(new EventTarget(), {
+  style: {}, clientWidth: 800, clientHeight: 600,
+  getBoundingClientRect: () => ({ left: 0, top: 0 }),
+  transferControlToOffscreen: () => offscreen,
+});
 // a started app with input off, and what its callbacks heard
 function started(wasmUrl = null, options = {}) {
   const heard = [];
@@ -65,6 +71,25 @@ test('When it starts, Then a module worker gets one init with the canvas and abs
   assert.equal(init.canvas, offscreen);
   assert.equal(init.moduleFactoryName, 'createModule');
   assert.deepEqual(worker.transfers[0], [offscreen]);
+});
+
+test('Given input turned off, When it starts, Then the worker still gets the canvas size but no events', () => {
+  const { app, worker } = started();
+  assert.deepEqual(worker.sent('size').map((s) => [s.width, s.height, s.innerWidth]), [[800, 600, 1000]]);
+  app.canvas.dispatchEvent(new Event('mousedown'));
+  assert.deepEqual(worker.sent('input'), []);
+});
+
+test('When the worker cannot load or throws, Then the page hears an error', () => {
+  const { worker, heard } = started();
+  worker.onerror({ message: 'Uncaught RuntimeError: unreachable' });
+  worker.onerror({}); // a module that failed to load carries no message
+  worker.onmessageerror({});
+  assert.deepEqual(heard, [
+    ['error', 'Worker failed', 'Uncaught RuntimeError: unreachable'],
+    ['error', 'Worker failed', 'could not load the worker'],
+    ['error', 'Worker failed', 'a message could not be read'],
+  ]);
 });
 
 test('When started twice, Then there is still one worker', () => {

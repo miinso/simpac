@@ -15,6 +15,7 @@ export function makeCommands(scope, send, run = runGlobal) {
   // the compiled wasm, sent by the page once it has it
   let gotWasm;
   const wasm = new Promise((resolve) => { gotWasm = resolve; });
+  let stopAsked = false;
 
   // the app is a classic script and a module worker has no importScripts
   async function loadScript(url) {
@@ -30,6 +31,9 @@ export function makeCommands(scope, send, run = runGlobal) {
     let usedFactory = false;
     const ready = (instance) => {
       if (rpc.module) return;
+      // asked to stop while loading: never report ready. the timeout puts the
+      // stop after main, which a non-modular build has not run yet at this point
+      if (stopAsked) return void setTimeout(() => stop(instance), 0);
       rpc.module = instance;
       send('ready');
     };
@@ -71,10 +75,21 @@ export function makeCommands(scope, send, run = runGlobal) {
     }
   }
 
-  function shutdown() {
-    try { rpc.module?._emscripten_shutdown?.(); } catch {}
-    rpc.module = null;
+  // the page hears shutdown only after the app's own hook has run
+  function stop(module) {
+    try {
+      module._emscripten_shutdown();
+    } catch (err) {
+      return send('error', { message: 'Failed to shut down', detail: String(err) });
+    }
     send('shutdown');
+  }
+
+  function shutdown() {
+    const module = rpc.module;
+    rpc.module = null;
+    if (module) return stop(module);
+    stopAsked = true; // not up yet. init stops it once it is
   }
 
   return {

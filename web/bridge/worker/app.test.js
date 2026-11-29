@@ -115,6 +115,26 @@ test('Given a running app, When it is shut down, Then the app hook runs, the pag
   assert.deepEqual(sent.at(-1), ['reply', { id: 2, error: 'module not ready' }]);
 });
 
+test('Given an app still loading, When it is shut down, Then it stops once it is up and the page never hears ready', async () => {
+  let stopped = 0;
+  const { commands, init, types } = setup({ script: app({ _emscripten_shutdown: () => { stopped++; } }) });
+  const up = init();
+  commands.shutdown();
+  assert.deepEqual([stopped, types()], [0, []]); // nothing to stop yet
+  await up;
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual([stopped, types()], [1, ['shutdown']]);
+});
+
+test('Given an app whose shutdown hook is missing or throws, When it is shut down, Then the page hears an error, not shutdown', async () => {
+  for (const module of [{}, { _emscripten_shutdown: () => { throw new Error('boom'); } }]) {
+    const { commands, init, sent } = setup({ script: app(module) });
+    await init();
+    commands.shutdown();
+    assert.deepEqual([sent.length, sent.at(-1)[0], sent.at(-1)[1].message], [2, 'error', 'Failed to shut down']);
+  }
+});
+
 test('Given a canvas from init, When size and input arrive, Then the app sees them on that canvas', async () => {
   const canvas = {};
   const { commands, init } = setup({ script: app({}) });

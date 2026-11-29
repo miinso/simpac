@@ -4,4 +4,11 @@ import { makeCommands } from './worker/app.js';
 
 const send = (type, payload) => postMessage({ type, payload });
 const commands = makeCommands(self, send);
-self.onmessage = ({ data }) => route(commands, data, (type) => send('error', { message: 'unknown command', detail: String(type) }));
+// a command that throws or rejects must not die silently in here
+self.onmessage = async ({ data }) => {
+  try {
+    await route(commands, data, (type) => send('error', { message: 'unknown command', detail: String(type) }));
+  } catch (err) {
+    send('error', { message: `Command ${data?.type} failed`, detail: String(err) });
+  }
+};
