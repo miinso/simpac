@@ -10,9 +10,16 @@ const t = await open(process.argv.slice(3));
 const shot = async () => (await t.cdp('Page.captureScreenshot', { format: 'png' })).data;
 
 describe('Given the app is loaded in the browser', () => {
-  before(() => t.load(1));
+  let loadMs;
+  before(async () => { loadMs = await t.load(1); });
   // kill, do not ask. waiting on the browser can hang
   after(() => t.close());
+
+  // navigation to the app's first resize. about 1 s here for cloth
+  test('When it loads, Then it is ready within 3 s', (ctx) => {
+    ctx.diagnostic(`load took ${loadMs} ms`);
+    assert.ok(loadMs < 3000, `load took ${loadMs} ms`);
+  });
 
   // each extra argument is text some console line must contain
   for (const text of t.extra) {
