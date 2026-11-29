@@ -66,11 +66,13 @@ export async function open(argv) {
   const ws = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener('open', r));
 
+  const listeners = []; // called with every cdp event
   let nextId = 0;
   const pending = new Map();
   const lines = []; // every console line since the last load()
   ws.addEventListener('message', (ev) => {
     const m = JSON.parse(ev.data);
+    if (m.method) for (const f of listeners) f(m);
     if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
     let text;
     if (m.method === 'Runtime.consoleAPICalled') text = m.params.args.map((a) => a.value ?? a.description ?? '').join(' ');
@@ -79,10 +81,11 @@ export async function open(argv) {
     lines.push(text);
     if (verbose) console.log('     | ' + text);
   });
-  const cdp = (method, params = {}) => new Promise((resolve, reject) => {
+  // sessionId picks another target, such as a worker. see profile.mjs
+  const cdp = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
     const id = ++nextId;
     pending.set(id, (m) => (m.error ? reject(new Error(method + ': ' + m.error.message)) : resolve(m.result)));
-    ws.send(JSON.stringify({ id, method, params }));
+    ws.send(JSON.stringify({ id, method, params, sessionId }));
   });
   await cdp('Runtime.enable');
   await cdp('Page.enable');
@@ -138,7 +141,7 @@ export async function open(argv) {
   // lines the host page marks as errors, or uncaught page exceptions
   const errors = () => lines.filter((l) => l.startsWith('[err]') || l.startsWith('[exception]'));
 
-  return { cdp, lines, load, ready, evaluate, memory, gpu, hits, errors, close, die, extra };
+  return { cdp, listeners, lines, load, ready, evaluate, memory, gpu, hits, errors, close, die, extra };
 }
 
 // poll until pred() holds. false if it never did

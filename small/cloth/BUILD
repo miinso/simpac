@@ -185,3 +185,15 @@ web_test(
     host = "worker",
     test = "//tools/web_test:leak_test.mjs",
 )
+
+# where the load time goes, by function:
+#   bazel test --config=wasm --linkopt=--profiling-funcs #     //small/cloth:profile_worker --test_output=all
+[web_test(
+    name = "profile_" + host,
+    app = ":webapp",
+    host = host,
+    test = "//tools/web_test:profile.mjs",
+) for host in [
+    "main",
+    "worker",
+]]

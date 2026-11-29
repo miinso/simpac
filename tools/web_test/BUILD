@@ -6,6 +6,7 @@ exports_files([
     "host_worker.html",
     "run.sh",
     "leak_test.mjs",
+    "profile.mjs",
     "smoke_test.mjs",
 ])
 
