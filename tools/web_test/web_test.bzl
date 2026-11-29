@@ -1,7 +1,24 @@
-"""browser test for a wasm app, on the main thread or in a worker."""
+"""js tests: plain node, and wasm apps in headless chrome."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
+def node_test(name, args, data = [], **kwargs):
+    """Runs node with args.
+
+    Args:
+      name: target name.
+      args: node arguments. files go in as $(rlocationpath ...).
+      data: every file the run reads.
+      **kwargs: passed to sh_test.
+    """
+    sh_test(
+        name = name,
+        srcs = ["//tools/web_test:run.sh"],
+        args = ["node"] + args,
+        data = data,
+        use_bash_launcher = True,
+        **kwargs
+    )
 
 def web_test(name, test, app, host, args = []):
     """Runs a node test script against a wasm app in headless chrome.
@@ -17,27 +34,20 @@ def web_test(name, test, app, host, args = []):
       host: "main" (app on the main thread) or "worker" (behind the bridge).
       args: extra arguments for the test script.
     """
-    host_html = "//tools/web_test:host_%s.html" % host
-    sh_test(
+    files = [
+        test,
+        "//tools/web_test:browser.mjs",
+        "//tools/web_test:chrome",
+        "//tools/web_test:host_%s.html" % host,
+        "//web/bridge:index.js",
+        app,
+    ]
+    node_test(
         name = name,
-        srcs = ["//tools/web_test:run.sh"],
-        args = [
-            "$(rootpath %s)" % test,
-            "$(rootpath //tools/web_test:browser.mjs)",
-            "$(rootpath //tools/web_test:chrome)",
-            "$(rootpath %s)" % host_html,
-            "$(rootpath //web/bridge:index.js)",
-            "$(rootpath %s)" % app,
-        ] + args,
-        data = [
-            test,
-            app,
-            host_html,
-            "//web/bridge",
-            "//web/bridge:index.js",
-            "//tools/web_test:browser.mjs",
-            "//tools/web_test:chrome",
+        args = ["--test-reporter=spec"] + ["$(rlocationpath %s)" % f for f in files] + args,
+        data = files + [
             "//tools/web_test:chrome_files",
+            "//web/bridge",
         ],
         tags = [
             "manual",
