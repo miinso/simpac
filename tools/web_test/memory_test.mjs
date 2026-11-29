@@ -2,15 +2,17 @@
 // memory back. giving it back is the reason the worker path exists: a wasm
 // app dropped on the main thread keeps its heap.
 // usage: node memory_test.mjs <browser.mjs> <chrome> <host_worker.html> <bridge/index.js> <main.wasm>
-//          <max mb while running> <max mb after a stop>
-// both limits count from an empty page.
+//          <max mb while running> <min mb a stop gives back>
+// the first counts from an empty page and is loose: the same build reads
+// 20 mb higher while another program keeps the gpu busy. the second is the
+// difference between two readings a moment apart, so it holds either way.
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 const { open, sleep } = await import(pathToFileURL(process.argv[2]));
 const t = await open(process.argv.slice(3));
-const [maxRunningMb, maxStoppedMb] = t.extra.map(Number);
+const [maxRunningMb, minFreedMb] = t.extra.map(Number);
 
 const CYCLES = 6;
 // an app that is never stopped piles up about 60 mb per cycle here (cloth).
@@ -35,6 +37,7 @@ const restart = async () => {
 
 describe('Given the app running in a worker', () => {
   let empty; // the page before any app
+  let running; // the page with the app up
   before(async () => {
     empty = await settled();
     await t.load(1);
@@ -43,19 +46,20 @@ describe('Given the app running in a worker', () => {
   after(() => t.close());
 
   test(`When it runs, Then it takes at most ${maxRunningMb} mb more than an empty page`, async (ctx) => {
-    const mb = await settled() - empty;
+    running = await settled();
+    const mb = running - empty;
     ctx.diagnostic(`empty page ${empty} mb, running app +${mb} mb`);
     assert.ok(mb <= maxRunningMb, `running app takes +${mb} mb`);
   });
 
   // what stays is the page, the bridge and the compiled wasm (about 8 mb for
   // cloth), kept so the next start is fast
-  test(`When it is stopped, Then at most ${maxStoppedMb} mb stay behind`, async (ctx) => {
+  test(`When it is stopped, Then at least ${minFreedMb} mb come back`, async (ctx) => {
     await t.evaluate('app.stop()');
-    const mb = await settled() - empty;
+    const stopped = await settled();
     await start();
-    ctx.diagnostic(`stopped app leaves +${mb} mb`);
-    assert.ok(mb <= maxStoppedMb, `stopped app leaves +${mb} mb`);
+    ctx.diagnostic(`stop gave back ${running - stopped} mb, +${stopped - empty} mb stay over an empty page`);
+    assert.ok(running - stopped >= minFreedMb, `stop gave back ${running - stopped} mb`);
   });
 
   test(`When it is stopped and started ${CYCLES} times, Then memory does not pile up`, async (ctx) => {

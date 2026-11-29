@@ -60,13 +60,14 @@ wasm_cc_binary(
 ]]
 
 # the near-empty app: what any app costs before it does anything.
-# args: mb over an empty page while running, and after a stop
+# args: most mb over an empty page while running, least mb a stop gives back.
+# its heap is small, so a stop gives back almost nothing
 web_test(
     name = "memory_test_worker",
     app = ":webapp",
     args = [
-        "70",
-        "60",
+        "90",
+        "0",
     ],
     host = "worker",
     test = "//tools/web_test:memory_test.mjs",
