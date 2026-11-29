@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795951336292,
+  "lastUpdate": 1795951649467,
   "repoUrl": "https://github.com/miinso/simpac",
   "entries": {
     "cloth-implicit-euler": [
@@ -1764,6 +1764,48 @@ window.BENCHMARK_DATA = {
             "value": 101.93915594191779,
             "unit": "ms/iter",
             "extra": "iterations: 21\ncpu: 101.93217371428582 ms\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "46559594+miinso@users.noreply.github.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8869bffaba47c6fe97cd3c14b23f9040a1d5dcdb",
+          "message": "refactor: one message table for the bridge (#14)\n\n* refactor: route bridge messages through tables\n\nprotocol.js lists every message between the page and the worker. Each\nside handles them in one table, and a message outside the list is\nreported as an error, not dropped. The four rpc answers become one\nreply message. The stats message goes: nothing in the repo used it.\n\n* test: unit tests for both ends of the bridge\n\nindex.js runs against a fake Worker and worker/app.js against a fake\nscope, so neither needs a browser. Both check that their table has\nexactly the messages protocol.js lists.\n\n* test: check what a stop gives back, not what stays\n\nWith another program on the gpu the same build read 20 mb higher at\nevery point, and the limit on what stays after a stop failed. What a\nstop gives back is the gap between two readings a moment apart, and it\nwas 51 mb for cloth both ways. The limit while running is now loose.",
+          "timestamp": "2026-11-29T20:25:56+09:00",
+          "tree_id": "337f89afb6d9535733aaf0c9eee9b42f14443337",
+          "url": "https://github.com/miinso/simpac/commit/8869bffaba47c6fe97cd3c14b23f9040a1d5dcdb"
+        },
+        "date": 1795951649097,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_ClothImplicit/50/real_time",
+            "value": 4.250370786988066,
+            "unit": "ms/iter",
+            "extra": "iterations: 481\ncpu: 4.249953885654885 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/100/real_time",
+            "value": 20.153011267001812,
+            "unit": "ms/iter",
+            "extra": "iterations: 104\ncpu: 20.151858759615386 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/200/real_time",
+            "value": 96.64513848044656,
+            "unit": "ms/iter",
+            "extra": "iterations: 22\ncpu: 96.63954677272723 ms\nthreads: 1"
           }
         ]
       }
