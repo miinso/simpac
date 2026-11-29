@@ -449,7 +449,7 @@ onmessage = (event) => {
   }
 
   if (type === 'size') {
-    const { left, top, width, height, scrollX, scrollY } = payload || {};
+    const { left, top, width, height, scrollX, scrollY, dpr, innerWidth, innerHeight } = payload || {};
     _cachedRect = {
       left: left || 0, top: top || 0,
       width: width || 0, height: height || 0,
@@ -459,6 +459,10 @@ onmessage = (event) => {
     };
     self.scrollX = self.pageXOffset = scrollX || 0;
     self.scrollY = self.pageYOffset = scrollY || 0;
+    // raylib reads these from window. undefined turns its screen size into 0x0
+    self.devicePixelRatio = dpr || 1;
+    self.innerWidth = innerWidth || 0;
+    self.innerHeight = innerHeight || 0;
     return;
   }
 };
@@ -647,7 +651,9 @@ export class SimpacWorker {
             this.worker.postMessage({ type: 'size', payload: {
                 left: rect.left, top: rect.top,
                 width: c.clientWidth, height: c.clientHeight,
-                scrollX: window.scrollX, scrollY: window.scrollY
+                scrollX: window.scrollX, scrollY: window.scrollY,
+                dpr: window.devicePixelRatio,
+                innerWidth: window.innerWidth, innerHeight: window.innerHeight
             }});
         };
         sendSize();

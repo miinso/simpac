@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>web test: main thread</title>
+<style>html, body { margin: 0 } canvas { display: block; width: 800px; height: 600px }</style>
+<canvas id="canvas" tabindex="0"></canvas>
+<script src="main.js"></script>
+<script>
+// app on the main thread: no worker, no bridge. the reference behavior
+const canvas = document.getElementById('canvas');
+const dpr = window.devicePixelRatio || 1;
+canvas.width = 800 * dpr;
+canvas.height = 600 * dpr;
+createModule({
+  canvas,
+  print: (text) => console.log('[app] ' + text),
+  printErr: (text) => console.log('[err] ' + text),
+}).then((module) => {
+  module._emscripten_resize(canvas.width, canvas.height);
+  console.log('[host] ready');
+}).catch((e) => console.log('[err] ' + e));
+</script>

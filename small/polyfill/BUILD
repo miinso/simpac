@@ -1,5 +1,6 @@
 load("@emsdk//emscripten_toolchain:wasm_rules.bzl", "wasm_cc_binary")
 load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//tools/web_test:web_test.bzl", "web_test")
 
 cc_binary(
     name = "main",
@@ -45,3 +46,14 @@ wasm_cc_binary(
     tags = ["wasm"],
     threads = "off",
 )
+
+# input reaches raylib the same way with and without the worker bridge
+[web_test(
+    name = "input_test_" + host,
+    app = ":webapp",
+    host = host,
+    test = "input_test.mjs",
+) for host in [
+    "main",
+    "worker",
+]]

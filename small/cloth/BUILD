@@ -1,5 +1,6 @@
 load("@emsdk//emscripten_toolchain:wasm_rules.bzl", "wasm_cc_binary")
 load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//tools/web_test:web_test.bzl", "web_test")
 load("@rules_cc//cc:defs.bzl", "cc_library")
 
 # per-file embed opts keep wasm link cache invalidation working on asset edits.
@@ -162,3 +163,18 @@ wasm_cc_binary(
     tags = ["wasm"],
     threads = "off",
 )
+
+# the app boots, loads its scene and keeps drawing, with and without the worker
+[web_test(
+    name = "smoke_test_" + host,
+    app = ":webapp",
+    args = [
+        "[Scene]",
+        "rebuilt:",
+    ],
+    host = host,
+    test = "//tools/web_test:smoke_test.mjs",
+) for host in [
+    "main",
+    "worker",
+]]
