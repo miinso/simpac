@@ -36,13 +36,6 @@ async function init({ scriptUrl, wasmUrl, canvas, exports, cwrap, moduleFactoryN
   };
   self.Module = config;
 
-  // a single-file build has no .wasm to fetch. the script then carries it
-  if (wasmUrl) {
-    const response = await fetch(wasmUrl, { cache: 'no-store' }).catch(() => null);
-    if (response?.ok) config.wasmBinary = await response.arrayBuffer();
-    else send('log', { text: 'WASM fetch failed, assuming single-file build' });
-  }
-
   try {
     await loadScript(scriptUrl);
   } catch (err) {

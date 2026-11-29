@@ -25,7 +25,7 @@ export async function open(argv) {
   setTimeout(() => die('watchdog: test did not finish in 90s'), 90000).unref();
 
   // wasm_cc_binary names main.wasm as its output. the js loader sits next to it
-  const files = { '/': hostHtml, '/main.js': appWasm.replace(/[.]wasm$/, '.js') };
+  const files = { '/': hostHtml, '/main.wasm': appWasm, '/main.js': appWasm.replace(/[.]wasm$/, '.js') };
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm' };
   server = http.createServer((req, res) => {
     const url = req.url.split('?')[0];
