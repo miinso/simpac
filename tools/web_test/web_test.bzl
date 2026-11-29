@@ -2,8 +2,10 @@
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
+_NODE = "@node22//:node_bin"
+
 def node_test(name, args, data = [], **kwargs):
-    """Runs node with args.
+    """Runs the pinned node with args.
 
     Args:
       name: target name.
@@ -14,8 +16,8 @@ def node_test(name, args, data = [], **kwargs):
     sh_test(
         name = name,
         srcs = ["//tools/web_test:run.sh"],
-        args = ["node"] + args,
-        data = data,
+        args = ["$(rlocationpath %s)" % _NODE] + args,
+        data = data + [_NODE],
         use_bash_launcher = True,
         **kwargs
     )
