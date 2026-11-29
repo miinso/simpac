@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795949744641,
+  "lastUpdate": 1795951336292,
   "repoUrl": "https://github.com/miinso/simpac",
   "entries": {
     "cloth-implicit-euler": [
@@ -1722,6 +1722,48 @@ window.BENCHMARK_DATA = {
             "value": 129.75625693798065,
             "unit": "ms/iter",
             "extra": "iterations: 16\ncpu: 129.74597975 ms\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "minseo.park.cs@gmail.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "committer": {
+            "email": "minseo.park.cs@gmail.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "distinct": true,
+          "id": "eedf0d2c8bf6f66de61f270fedf10cf200262e97",
+          "message": "test: check what a stop gives back, not what stays\n\nWith another program on the gpu the same build read 20 mb higher at\nevery point, and the limit on what stays after a stop failed. What a\nstop gives back is the gap between two readings a moment apart, and it\nwas 51 mb for cloth both ways. The limit while running is now loose.",
+          "timestamp": "2026-11-29T20:13:49+09:00",
+          "tree_id": "337f89afb6d9535733aaf0c9eee9b42f14443337",
+          "url": "https://github.com/miinso/simpac/commit/eedf0d2c8bf6f66de61f270fedf10cf200262e97"
+        },
+        "date": 1795951335743,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_ClothImplicit/50/real_time",
+            "value": 4.412845441490222,
+            "unit": "ms/iter",
+            "extra": "iterations: 471\ncpu: 4.412529630573249 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/100/real_time",
+            "value": 22.193894527926304,
+            "unit": "ms/iter",
+            "extra": "iterations: 101\ncpu: 22.19182507920792 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/200/real_time",
+            "value": 101.93915594191779,
+            "unit": "ms/iter",
+            "extra": "iterations: 21\ncpu: 101.93217371428582 ms\nthreads: 1"
           }
         ]
       }
