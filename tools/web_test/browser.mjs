@@ -1,0 +1,103 @@
+// shared harness for browser tests: serves one wasm app behind a host page,
+// starts headless chrome, and hands back a cdp connection plus the page
+// console. tests load this by path (argv[2]); the rest of argv is theirs.
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// argv after the harness path: <chrome> <host.html> <worker-bridge.js> <main.js> [extra...]
+export async function open(argv) {
+  const [chromePath, hostHtml, bridgeJs, appJs, ...extra] = argv;
+  const verbose = !!process.env.TEST_VERBOSE; // echo the page console
+
+  let chrome, server, profile;
+  const close = () => {
+    try { chrome?.kill(); } catch {}
+    try { server?.close(); } catch {}
+    try { fs.rmSync(profile, { recursive: true, force: true }); } catch {}
+  };
+  const die = (msg) => { console.log('FAIL: ' + msg); close(); process.exit(1); };
+  // hard stop. a stuck browser must never hang the test
+  setTimeout(() => die('watchdog: test did not finish in 90s'), 90000).unref();
+
+  const files = {
+    '/': [hostHtml, 'text/html'],
+    '/worker-bridge.js': [bridgeJs, 'text/javascript'],
+    '/main.js': [appJs, 'text/javascript'],
+  };
+  server = http.createServer((req, res) => {
+    const f = files[req.url.split('?')[0]];
+    if (!f) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'Content-Type': f[1] });
+    fs.createReadStream(f[0]).pipe(res);
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+
+  profile = fs.mkdtempSync(path.join(os.tmpdir(), 'web-test-'));
+  chrome = spawn(chromePath, [
+    '--remote-debugging-port=0', `--user-data-dir=${profile}`,
+    '--no-first-run', '--no-sandbox', '--window-size=800,600',
+    '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', 'about:blank',
+  ], { stdio: 'ignore' });
+  chrome.on('error', (e) => die('cannot start chrome: ' + e.message));
+
+  let port;
+  for (let i = 0; i < 100 && !port; i++) {
+    try { port = fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch { await sleep(100); }
+  }
+  if (!port) die('chrome did not open a debugging port');
+  const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+  const ws = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl);
+  await new Promise((r) => ws.addEventListener('open', r));
+
+  let nextId = 0;
+  const pending = new Map();
+  const lines = []; // every console line since the last load()
+  ws.addEventListener('message', (ev) => {
+    const m = JSON.parse(ev.data);
+    if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+    let text;
+    if (m.method === 'Runtime.consoleAPICalled') text = m.params.args.map((a) => a.value ?? a.description ?? '').join(' ');
+    if (m.method === 'Runtime.exceptionThrown') text = '[exception] ' + (m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+    if (text === undefined) return;
+    lines.push(text);
+    if (verbose) console.log('     | ' + text);
+  });
+  const cdp = (method, params = {}) => new Promise((resolve, reject) => {
+    const id = ++nextId;
+    pending.set(id, (m) => (m.error ? reject(new Error(method + ': ' + m.error.message)) : resolve(m.result)));
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+  await cdp('Runtime.enable');
+  await cdp('Page.enable');
+
+  // (re)load the host page at a device pixel ratio and wait for the app
+  async function load(dpr = 1) {
+    lines.length = 0;
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 800, height: 600, deviceScaleFactor: dpr, mobile: false });
+    await cdp('Page.navigate', { url: origin + '/' });
+    for (let i = 0; i < 400 && !lines.includes('[host] ready'); i++) await sleep(50);
+    if (!lines.includes('[host] ready')) die('app never became ready\n' + lines.slice(-15).join('\n'));
+  }
+
+  // lines the host page marks as errors, or uncaught page exceptions
+  const errors = () => lines.filter((l) => l.startsWith('[err]') || l.startsWith('[exception]'));
+
+  return { cdp, lines, load, errors, close, die, extra };
+}
+
+// poll until pred() holds. prints one ok/FAIL line and returns whether it held
+export async function check(name, pred, onFail = () => '', timeout = 5000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeout) {
+    if (pred()) { console.log('ok   - ' + name); return true; }
+    await sleep(25);
+  }
+  console.log('FAIL - ' + name + onFail());
+  return false;
+}

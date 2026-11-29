@@ -9,6 +9,7 @@
 #include "graphics.h"
 
 #include <cstdio>
+#include <cstring>
 
 namespace {
 
@@ -123,6 +124,20 @@ int main() {
             s.key_up = IsKeyDown(KEY_UP); s.key_down = IsKeyDown(KEY_DOWN);
             s.key_left = IsKeyDown(KEY_LEFT); s.key_right = IsKeyDown(KEY_RIGHT);
             s.key_space = IsKeyDown(KEY_SPACE);
+
+            // one line per state change. the browser test reads these
+            static char prev[256] = {};
+            char now[256];
+            std::snprintf(now, sizeof(now),
+                "[input] mode=%s mouse=%.0f,%.0f L=%d R=%d wheel=%.1f touch=%d gesture=%s key=%d arrows=%s%s%s%s space=%d screen=%dx%d",
+                mode_name(s.mode), s.mouse_x, s.mouse_y, s.mouse_left, s.mouse_right,
+                s.wheel_accum, s.touch_count, gesture_name(s.last_gesture), s.last_key,
+                s.key_up ? "U" : "-", s.key_down ? "D" : "-", s.key_left ? "L" : "-", s.key_right ? "R" : "-",
+                s.key_space, GetScreenWidth(), GetScreenHeight());
+            if (std::strcmp(now, prev) != 0) {
+                std::puts(now);
+                std::memcpy(prev, now, sizeof(prev));
+            }
         });
 
     // draw 3D scene
