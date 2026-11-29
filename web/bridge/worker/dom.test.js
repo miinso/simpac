@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { dispatch, install, listen, unlisten } from './dom.js';
 
-test('a listener hears only its own event type', () => {
+test('When an event is dispatched, Then only listeners of that type hear it', () => {
   const map = {};
   const heard = [];
   listen(map, 'keydown', (e) => heard.push(e));
@@ -11,7 +11,7 @@ test('a listener hears only its own event type', () => {
   assert.deepEqual(heard, [2]);
 });
 
-test('a removed listener hears nothing, the others still do', () => {
+test('When a listener is removed, Then it hears nothing and the others still do', () => {
   const map = {};
   const heard = [];
   const a = () => heard.push('a');
@@ -23,11 +23,11 @@ test('a removed listener hears nothing, the others still do', () => {
   assert.deepEqual(heard, ['b']);
 });
 
-test('dispatch with no listeners does nothing', () => {
+test('Given no listeners, When an event is dispatched, Then nothing happens', () => {
   dispatch({}, 'x', {});
 });
 
-test('install gives the scope a window, document, screen and matchMedia', () => {
+test('When the dom is installed, Then the scope has a window, document, screen and matchMedia', () => {
   const scope = {};
   install(scope);
   assert.equal(scope.window, scope);
@@ -36,14 +36,14 @@ test('install gives the scope a window, document, screen and matchMedia', () => 
   scope.screen.addEventListener('change', () => {});
 });
 
-test('install keeps what the scope already has', () => {
+test('Given a scope with its own navigator, When the dom is installed, Then the navigator is kept', () => {
   const navigator = { userAgent: 'real' };
   const scope = { navigator };
   install(scope);
   assert.equal(scope.navigator, navigator);
 });
 
-test('before a canvas is set, lookups return a harmless stand-in', () => {
+test('Given no canvas yet, When the app looks one up, Then it gets a harmless stand-in', () => {
   const scope = {};
   install(scope);
   const el = scope.document.getElementById('canvas');
@@ -52,7 +52,7 @@ test('before a canvas is set, lookups return a harmless stand-in', () => {
   assert.equal(el.getContext('webgl2'), null);
 });
 
-test('the canvas is found by id, selector and tag', () => {
+test('Given a canvas, When the app looks it up by id, selector or tag, Then it gets that canvas', () => {
   const scope = {};
   const dom = install(scope);
   const canvas = {};
@@ -66,7 +66,7 @@ test('the canvas is found by id, selector and tag', () => {
   assert.deepEqual(scope.document.querySelectorAll('#nope'), []);
 });
 
-test('setSize moves the canvas rect and the window metrics', () => {
+test('When a size arrives, Then the canvas rect and the window metrics follow', () => {
   const scope = {};
   const dom = install(scope);
   const canvas = {};
@@ -80,14 +80,14 @@ test('setSize moves the canvas rect and the window metrics', () => {
   assert.deepEqual([scope.innerWidth, scope.innerHeight], [1000, 700]);
 });
 
-test('a size without a pixel ratio means ratio 1, never undefined', () => {
+test('When a size arrives without a pixel ratio, Then the ratio is 1, never undefined', () => {
   const scope = {};
   install(scope).setSize({ width: 800, height: 600 });
   assert.equal(scope.devicePixelRatio, 1);
   assert.equal(scope.innerWidth, 0);
 });
 
-test('canvas input reaches canvas listeners with the canvas as target', () => {
+test('When canvas input arrives, Then canvas listeners hear it with the canvas as target', () => {
   const scope = {};
   const dom = install(scope);
   const canvas = {};
@@ -102,7 +102,7 @@ test('canvas input reaches canvas listeners with the canvas as target', () => {
   heard[0].stopPropagation();
 });
 
-test('window input reaches window listeners only', () => {
+test('When window input arrives, Then only window listeners hear it', () => {
   const scope = {};
   const dom = install(scope);
   const canvas = {};
@@ -114,7 +114,7 @@ test('window input reaches window listeners only', () => {
   assert.deepEqual(heard, ['a']);
 });
 
-test('a listener removed from the canvas stops hearing input', () => {
+test('Given a listener removed from the canvas, When input arrives, Then it hears nothing', () => {
   const dom = install({});
   const canvas = {};
   dom.setCanvas(canvas);

@@ -10,25 +10,25 @@ function setup(module) {
   return { rpc, sent };
 }
 
-test('a request before the module is up gets "module not ready"', () => {
+test('Given no module yet, When a request arrives, Then the reply is "module not ready"', () => {
   const { rpc, sent } = setup(null);
   rpc.handle('call', { id: 1, fn: '_f' });
   assert.deepEqual(sent, [['callError', { id: 1, message: 'module not ready' }]]);
 });
 
-test('call runs the export and replies with its result', () => {
+test('When an export is called, Then the reply carries its result', () => {
   const { rpc, sent } = setup({ _add: (a, b) => a + b });
   rpc.handle('call', { id: 7, fn: '_add', args: [2, 3] });
   assert.deepEqual(sent, [['callResult', { id: 7, result: 5 }]]);
 });
 
-test('call of a name the module lacks is refused', () => {
+test('When a name the module lacks is called, Then the call is refused', () => {
   const { rpc, sent } = setup({});
   rpc.handle('call', { id: 1, fn: '_nope' });
   assert.deepEqual(sent, [['callError', { id: 1, message: 'function missing' }]]);
 });
 
-test('with an allow list, only listed exports may be called', () => {
+test('Given an allow list, When exports are called, Then only the listed ones run', () => {
   const { rpc, sent } = setup({ _a: () => 1, _b: () => 2 });
   rpc.allow(['_a'], null);
   rpc.handle('call', { id: 1, fn: '_a' });
@@ -39,13 +39,13 @@ test('with an allow list, only listed exports may be called', () => {
   ]);
 });
 
-test('an export that throws becomes an error reply, not a dead worker', () => {
+test('When an export throws, Then the reply is an error and the worker lives', () => {
   const { rpc, sent } = setup({ _boom: () => { throw new Error('unreachable'); } });
   rpc.handle('call', { id: 1, fn: '_boom' });
   assert.deepEqual(sent, [['callError', { id: 1, message: 'Error: unreachable' }]]);
 });
 
-test('cwrap builds the wrapper once per signature', () => {
+test('When the same signature is wrapped twice, Then the wrapper is built once', () => {
   let built = 0;
   const { rpc, sent } = setup({ cwrap: (name, ret, types) => { built++; return (...a) => `${name}:${ret}:${types}:${a}`; } });
   rpc.handle('cwrap', { id: 1, name: 'req', returnType: 'string', argTypes: ['string'], args: ['x'] });
@@ -55,21 +55,21 @@ test('cwrap builds the wrapper once per signature', () => {
   assert.deepEqual(sent.map(([, p]) => p.result), ['req:string:string:x', 'req:string:string:y', 'req:number:string:z']);
 });
 
-test('cwrap honours its own allow list', () => {
+test('Given a cwrap allow list, When another name is wrapped, Then it is refused', () => {
   const { rpc, sent } = setup({ cwrap: () => () => 0 });
   rpc.allow(null, ['ok']);
   rpc.handle('cwrap', { id: 1, name: 'other' });
   assert.deepEqual(sent, [['cwrapError', { id: 1, message: 'function not allowed' }]]);
 });
 
-test('cwrap without a name, or in a build without cwrap, is refused', () => {
+test('When cwrap has no name, or the build has no cwrap, Then it is refused', () => {
   const { rpc, sent } = setup({});
   rpc.handle('cwrap', { id: 1 });
   rpc.handle('cwrap', { id: 2, name: 'f' });
   assert.deepEqual(sent.map(([, p]) => p.message), ['name missing', 'cwrap not available']);
 });
 
-test('fsRead and fsWrite go through the module FS, utf8 by default', () => {
+test('When a file is written and read back, Then both go through the module FS as utf8', () => {
   const disk = {};
   const FS = {
     readFile: (path, { encoding }) => `${disk[path]}/${encoding}`,
@@ -84,7 +84,7 @@ test('fsRead and fsWrite go through the module FS, utf8 by default', () => {
   ]);
 });
 
-test('fs requests without a path, or in a build without FS, are refused', () => {
+test('When a file request has no path, or the build has no FS, Then it is refused', () => {
   const { rpc, sent } = setup({});
   rpc.handle('fsRead', { id: 1 });
   rpc.handle('fsRead', { id: 2, path: '/a' });
@@ -92,7 +92,7 @@ test('fs requests without a path, or in a build without FS, are refused', () => 
   assert.deepEqual(sent.map(([, p]) => p.message), ['path missing', 'FS.readFile missing', 'FS.writeFile missing']);
 });
 
-test('handles() knows the request types and nothing else', () => {
+test('When asked what it handles, Then it names the four request types and nothing else', () => {
   const { rpc } = setup({});
   assert.deepEqual(['call', 'cwrap', 'fsRead', 'fsWrite', 'input', 'toString'].map(rpc.handles),
     [true, true, true, true, false, false]);
