@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795939816371,
+  "lastUpdate": 1795939949993,
   "repoUrl": "https://github.com/miinso/simpac",
   "entries": {
     "cloth-implicit-euler": [
@@ -1596,6 +1596,48 @@ window.BENCHMARK_DATA = {
             "value": 85.25065422058105,
             "unit": "ms/iter",
             "extra": "iterations: 25\ncpu: 85.24410524000004 ms\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "46559594+miinso@users.noreply.github.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d5c3cb3134bc71e18322ec5f8647f3d76734fa83",
+          "message": "test: browser tests for wasm apps, main and worker (#12)\n\nRun wasm apps in headless chrome on the main thread and behind the\nworker bridge. The polyfill app checks mouse, wheel, keys and touch\nat dpr 1 and 2. Cloth checks that it boots and keeps drawing. Give\nthe worker devicePixelRatio, which the first run found missing.\n\n    bazel test --config=wasm //tools/web_test:all",
+          "timestamp": "2026-11-29T08:10:29Z",
+          "tree_id": "1ba91a835f2884df30956a1d33d2ade0abedba07",
+          "url": "https://github.com/miinso/simpac/commit/d5c3cb3134bc71e18322ec5f8647f3d76734fa83"
+        },
+        "date": 1795939949053,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_ClothImplicit/50/real_time",
+            "value": 6.827495630505015,
+            "unit": "ms/iter",
+            "extra": "iterations: 309\ncpu: 6.8267177540453075 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/100/real_time",
+            "value": 32.50202792031424,
+            "unit": "ms/iter",
+            "extra": "iterations: 70\ncpu: 32.49860057142857 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/200/real_time",
+            "value": 136.27389272054037,
+            "unit": "ms/iter",
+            "extra": "iterations: 15\ncpu: 136.25514419999996 ms\nthreads: 1"
           }
         ]
       }
