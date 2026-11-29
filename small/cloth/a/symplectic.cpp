@@ -63,17 +63,7 @@ int main() {
     flecs::system clear_force, apply_gravity, apply_spring_force;
     flecs::system integrate_velocity, integrate_position;
 
-    auto integrator = ecs.system("Symplectic Euler")
-        .kind(flecs::PreUpdate)
-        .run([&](flecs::iter&) {
-            const Real dt = props::dt.get<Real>();
-            clear_force.run(dt);
-            apply_gravity.run(dt);
-            apply_spring_force.run(dt);
-            integrate_velocity.run(dt);
-            integrate_position.run(dt);
-        });
-
+    auto integrator = ecs.entity("Symplectic Euler");
     ecs.scope(integrator, [&] {
         clear_force = ecs.system<Force>("Clear Force")
             .with<Particle>()
@@ -105,6 +95,17 @@ int main() {
             .kind(0)
             .each(flow::integrate_position);
     });
+
+    ecs.system("Step")
+        .kind(flecs::PreUpdate)
+        .run([=](flecs::iter&) {
+            const Real dt = props::dt.get<Real>();
+            clear_force.run(dt);
+            apply_gravity.run(dt);
+            apply_spring_force.run(dt);
+            integrate_velocity.run(dt);
+            integrate_position.run(dt);
+        });
 
     // -------------------------------------------------------------------------
 

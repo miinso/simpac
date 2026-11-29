@@ -112,6 +112,7 @@ void init(flecs::world& world) {
     components::register_light_components(world);
     components::register_material_components(world);
     queries::seed(world);
+    world.atfini([](flecs::world_t*, void*) { queries::clear(); });
 
     // renderer lifecycle hooks — init GPU resources on set, cleanup on remove
     world.component<LightRenderer>()

@@ -111,6 +111,14 @@ inline void seed(flecs::world& ecs) {
         .with<Particle>().cached().build();
 }
 
+// the handles are globals and outlive the world. drop them while it is alive
+inline void clear() {
+    particle_query = {};
+    spring_query = {};
+    triangle_query = {};
+    particle_pick_query = {};
+}
+
 inline int num_particles() { return (int)particle_query.count(); }
 inline int num_springs() { return (int)spring_query.count(); }
 } // namespace queries
@@ -125,6 +133,7 @@ struct bridge {
     bridge(flecs::world& ecs) {
         ecs.component<Solver>().add(flecs::Singleton);
         queries::seed(ecs);
+        ecs.atfini([](flecs::world_t*, void*) { queries::clear(); });
         props::seed(ecs);
         state::seed(ecs);
         props::dt.set<Real>(Real(1.0f / 60.0f));

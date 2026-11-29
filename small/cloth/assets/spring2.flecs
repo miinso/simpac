@@ -2,10 +2,12 @@
 using cloth.particle
 using cloth.element
 
-Config.Scene {
-  dt { f32: { 1 / 60 } }
-  gravity { vec3r: { x: 0, y: -9.81, z: 0 } }
-  paused { bool: { false } }
+Config {
+  Scene {
+    dt { f32: { 1 / 60 } }
+    gravity { vec3r: { x: 0, y: -9.81, z: 0 } }
+    paused { bool: { false } }
+  }
 }
 
 const count = 12
@@ -15,20 +17,15 @@ const stiffness = 1200.0
 const spring_damping = 0.12
 const start_y = 3.0
 
-p_0 {
-  Position: { x: 0, y: $start_y, z: 0 }
-  Velocity: { x: 0, y: 0, z: 0 }
-  Mass: { $mass }
-  Particle
-  IsPinned
-}
-
-for i in 1..$count {
+for i in 0..$count {
   "p_$i" {
     Position: { x: $i * $spacing, y: $start_y, z: 0 }
     Velocity: { x: 0, y: 0, z: 0 }
     Mass: { $mass }
     Particle
+    if $i == 0 {
+      IsPinned
+    }
   }
 }
 
@@ -53,7 +50,9 @@ MainCamera {
   }
 }
 
-graphics.ActiveCameraSource {
-  (graphics.ActiveCamera, MainCamera)
+graphics {
+  ActiveCameraSource {
+    (graphics.ActiveCamera, MainCamera)
+  }
 }
 

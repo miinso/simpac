@@ -66,42 +66,42 @@ struct render {
             .run([](flecs::iter& it) {
                 auto& ctx = it.world().get_mut<SpringRenderer>();
                 gpu::upload_spring_positions_to_gpu(it.world(), ctx);
-            }).disable(0);
+            }).enable();
 
         ecs.system("DrawSpringsGPU")
             .kind(graphics::OnRender)
             .run([](flecs::iter& it) {
                 auto& ctx = it.world().get_mut<SpringRenderer>();
                 gpu::draw_springs_gpu(ctx);
-            }).disable(0);
+            }).enable();
 
         ecs.system("UploadParticlePositions")
             .kind(graphics::PreRender)
             .run([](flecs::iter& it) {
                 auto& ctx = it.world().get_mut<ParticleRenderer>();
                 gpu::upload_particle_positions_to_gpu(it.world(), ctx);
-            }).disable(0);
+            }).enable();
 
         ecs.system("DrawParticlesGPU")
             .kind(graphics::OnRender)
             .run([](flecs::iter& it) {
                 auto& ctx = it.world().get_mut<ParticleRenderer>();
                 gpu::draw_particles_gpu(ctx);
-            }).disable(0);
+            }).enable();
 
         ecs.system("UploadTrianglePositions")
             .kind(graphics::PreRender)
             .run([](flecs::iter& it) {
                 auto& ctx = it.world().get_mut<TriangleRenderer>();
                 gpu::upload_triangle_positions_to_gpu(it.world(), ctx);
-            }).disable(0);
+            }).enable();
 
         ecs.system("DrawTrianglesGPU")
             .kind(graphics::OnRender)
             .run([](flecs::iter& it) {
                 auto& ctx = it.world().get_mut<TriangleRenderer>();
                 gpu::draw_triangles_gpu(ctx);
-            }).disable(0);
+            }).enable();
 
         ecs.system("DrawTexturedTrianglesGPU")
             .kind(graphics::OnRender)
@@ -109,12 +109,12 @@ struct render {
                 auto world = it.world();
                 auto& ctx = world.get_mut<TexturedTriangleRenderer>();
                 gpu::draw_textured_triangles_gpu(world, ctx);
-            }).disable(0);
+            }).enable();
 
         ecs.system("DrawTimingInfo")
             .kind(graphics::PostRender)
             .run(draw::draw_timing_info)
-            .disable(0);
+            .enable();
     }
 };
 

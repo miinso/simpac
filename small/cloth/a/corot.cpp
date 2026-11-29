@@ -330,26 +330,7 @@ int main() {
     flecs::system assemble_inertia;
     flecs::system solve, update_velocity, integrate_position;
 
-    auto integrator = ecs.system("Implicit Euler (corot ecs)")
-        .kind(sim::Simulate)
-        .run([&](flecs::iter&) {
-            const Real dt = props::dt.get<Real>();
-            sim::gravity = props::gravity.get<vec3r>().map();
-            prepare.run(dt);
-            assemble_momentum.run(dt);
-            assemble_external_force.run(dt);
-            assemble_tri_force.run(dt);
-            assemble_tri_stiffness.run(dt);
-            // assemble_spring_force.run(dt);
-            // assemble_spring_stiffness.run(dt);
-            assemble_bending_force.run(dt);     // dihedral bending
-            assemble_bending_stiffness.run(dt); // dihedral bending
-            assemble_inertia.run(dt);
-            solve.run(dt);
-            update_velocity.run(dt);
-            integrate_position.run(dt);
-        });
-
+    auto integrator = ecs.entity("Implicit Euler (corot ecs)");
     ecs.scope(integrator, [&] {
         prepare = ecs.system("Prepare")
             .kind(0).run(flow::prepare);
@@ -401,6 +382,26 @@ int main() {
             .kind(0).each(flow::integrate_position);
     });
 
+    ecs.system("Step")
+        .kind(sim::Simulate)
+        .run([=](flecs::iter&) {
+            const Real dt = props::dt.get<Real>();
+            sim::gravity = props::gravity.get<vec3r>().map();
+            prepare.run(dt);
+            assemble_momentum.run(dt);
+            assemble_external_force.run(dt);
+            assemble_tri_force.run(dt);
+            assemble_tri_stiffness.run(dt);
+            // assemble_spring_force.run(dt);
+            // assemble_spring_stiffness.run(dt);
+            assemble_bending_force.run(dt);     // dihedral bending
+            assemble_bending_stiffness.run(dt); // dihedral bending
+            assemble_inertia.run(dt);
+            solve.run(dt);
+            update_velocity.run(dt);
+            integrate_position.run(dt);
+        });
+
     // no scatter -- per-entity systems write to ECS directly
 
     ecs.system("Stats")
@@ -410,7 +411,7 @@ int main() {
     ecs.system("graphics::DrawSolveHistory")
         .kind(graphics::PostRender)
         .run(draw::draw_solve_history)
-        .disable(0);
+        .enable();
 
     sim::load_scene(ecs, "assets/corot.flecs");
 

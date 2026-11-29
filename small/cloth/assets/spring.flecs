@@ -36,7 +36,9 @@ MainCamera {
   }
 }
 
-graphics.ActiveCameraSource {
-  (graphics.ActiveCamera, MainCamera)
+graphics {
+  ActiveCameraSource {
+    (graphics.ActiveCamera, MainCamera)
+  }
 }
 

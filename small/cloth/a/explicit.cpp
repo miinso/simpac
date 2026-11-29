@@ -73,18 +73,7 @@ int main() {
     flecs::system apply_spring_elastic_force, apply_spring_damping_force;
     flecs::system integrate_position, integrate_velocity;
 
-    auto algorithm = ecs.system("Explicit Euler")
-        .kind(flecs::PreUpdate)
-        .run([&](flecs::iter&) {
-            const Real dt = props::dt.get<Real>();
-            clear_force.run(dt);
-            apply_gravity.run(dt);
-            apply_spring_elastic_force.run(dt);
-            apply_spring_damping_force.run(dt);
-            integrate_velocity.run(dt);
-            integrate_position.run(dt);
-        });
-
+    auto algorithm = ecs.entity("Explicit Euler");
     ecs.scope(algorithm, [&] {
         clear_force = ecs.system<Force>("Clear Force")
             .with<Particle>()
@@ -120,6 +109,18 @@ int main() {
             .kind(0)
             .each(flow::integrate_position);
     });
+
+    ecs.system("Step")
+        .kind(flecs::PreUpdate)
+        .run([=](flecs::iter&) {
+            const Real dt = props::dt.get<Real>();
+            clear_force.run(dt);
+            apply_gravity.run(dt);
+            apply_spring_elastic_force.run(dt);
+            apply_spring_damping_force.run(dt);
+            integrate_velocity.run(dt);
+            integrate_position.run(dt);
+        });
 
     // =========================================================================
     // scene

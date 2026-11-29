@@ -1,8 +1,11 @@
 using cloth.particle
+using cloth.element
 
-Config.Scene {
-  dt { f32: { 1 / 60 } }
-  // gravity { vec3f: { x: 0, y: 9.81, z: 0 } }
+Config {
+  Scene {
+    dt { f32: { 1 / 60 } }
+    // gravity { vec3f: { x: 0, y: 9.81, z: 0 } }
+  }
 }
 
 DefaultCamera {
@@ -15,8 +18,10 @@ DefaultCamera {
   Position: { x: 0, y: 5, z: 10 }
 }
 
-graphics.ActiveCameraSource {
-  (graphics.ActiveCamera, DefaultCamera)
+graphics {
+  ActiveCameraSource {
+    (graphics.ActiveCamera, DefaultCamera)
+  }
 }
 
 const count = 5
@@ -26,33 +31,26 @@ const k_s = 1200.0
 const k_d = 0.12
 const start_y = 3.0
 
-p_0 {
-  Position: { x: 0, y: $start_y, z: 0 }
-  Velocity: { x: 0, y: 0, z: 0 }
-  Mass: { $mass }
-  ParticleIndex: { 0 }
-  Particle
-  IsPinned
-}
-
-for i in 1..$count {
+for i in 0..$count {
   "p_$i" {
     Position: { x: $i * $spacing, y: $start_y, z: 0 }
     Velocity: { x: 0, y: 0, z: 0 }
     Mass: { $mass }
-    ParticleIndex: { $i }
     Particle
+    if $i == 0 {
+      IsPinned
+    }
   }
 }
 
 for i in 0..($count - 1) {
   "s_$i" {
     Spring: {
-      e1: "p_$i",
-      e2: "p_{$i + 1}",
+      v0: "p_$i",
+      v1: "p_{$i + 1}",
       rest_length: $spacing,
-      k_s: $k_s,
-      k_d: $k_d
+      stiffness: $k_s,
+      damping: $k_d
     }
   }
 }

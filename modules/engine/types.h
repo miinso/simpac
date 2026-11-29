@@ -75,32 +75,32 @@ template <typename T>
 inline void register_vec3_component(flecs::world& ecs, const char* name = nullptr) {
     if (name) {
         ecs.component<T>(name)
-            .member("x", &T::x)
-            .member("y", &T::y)
-            .member("z", &T::z);
+            .member(&T::x, "x")
+            .member(&T::y, "y")
+            .member(&T::z, "z");
         return;
     }
     ecs.component<T>()
-        .member("x", &T::x)
-        .member("y", &T::y)
-        .member("z", &T::z);
+        .member(&T::x, "x")
+        .member(&T::y, "y")
+        .member(&T::z, "z");
 }
 
 template <typename T>
 inline void register_vec4_component(flecs::world& ecs, const char* name = nullptr) {
     if (name) {
         ecs.component<T>(name)
-            .member("x", &T::x)
-            .member("y", &T::y)
-            .member("z", &T::z)
-            .member("w", &T::w);
+            .member(&T::x, "x")
+            .member(&T::y, "y")
+            .member(&T::z, "z")
+            .member(&T::w, "w");
         return;
     }
     ecs.component<T>()
-        .member("x", &T::x)
-        .member("y", &T::y)
-        .member("z", &T::z)
-        .member("w", &T::w);
+        .member(&T::x, "x")
+        .member(&T::y, "y")
+        .member(&T::z, "z")
+        .member(&T::w, "w");
 }
 
 template <typename T>

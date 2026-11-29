@@ -11,10 +11,12 @@ using cloth.element
 using cloth.body
 using cloth.material
 
-Config.Scene {
-  dt { f32: { 1 / 60 } }
-  gravity { vec3r: { x: 0, y: -2, z: 0 } }
-  paused { bool: { false } }
+Config {
+  Scene {
+    dt { f32: { 1 / 60 } }
+    gravity { vec3r: { x: 0, y: -2, z: 0 } }
+    paused { bool: { false } }
+  }
 }
 
 const mu = 10000.0
@@ -38,96 +40,96 @@ RightCloth {
 }
 
 // ----- LEFT diamond -----
-"l_p0" {
+l_p0 {
   Position: { x: -2, y: 3, z: 0 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
   IsPinned
 }
-"l_p1" {
+l_p1 {
   Position: { x: -2, y: 3, z: -2 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
 }
-"l_p2" {
+l_p2 {
   Position: { x: -3, y: 3, z: -1 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
   IsPinned
 }
-"l_p3" {
+l_p3 {
   Position: { x: -1, y: 3, z: -1 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
   IsPinned
 }
-"l_tri_a" {
+l_tri_a {
   Triangle: {
-    v0: "l_p0", v1: "l_p2", v2: "l_p3",
+    v0: l_p0, v1: l_p2, v2: l_p3,
     mu: $mu, lambda: $lam, thickness: $thick,
     tu0: 0.5, tv0: 0.0,  tu1: 0.0, tv1: 0.5,  tu2: 1.0, tv2: 0.5
   }
   (BelongsTo, LeftCloth)
 }
-"l_tri_b" {
+l_tri_b {
   Triangle: {
-    v0: "l_p1", v1: "l_p3", v2: "l_p2",
+    v0: l_p1, v1: l_p3, v2: l_p2,
     mu: $mu, lambda: $lam, thickness: $thick,
     tu0: 0.5, tv0: 1.0,  tu1: 1.0, tv1: 0.5,  tu2: 0.0, tv2: 0.5
   }
   (BelongsTo, LeftCloth)
 }
-"l_hinge" { Hinge: { v0: "l_p0", v1: "l_p1", v2: "l_p2", v3: "l_p3", stiffness: $k_bend } }
+l_hinge { Hinge: { v0: l_p0, v1: l_p1, v2: l_p2, v3: l_p3, stiffness: $k_bend } }
 
 // ----- RIGHT diamond -----
-"r_p0" {
+r_p0 {
   Position: { x: 2, y: 3, z: 0 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
   IsPinned
 }
-"r_p1" {
+r_p1 {
   Position: { x: 2, y: 3, z: -2 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
 }
-"r_p2" {
+r_p2 {
   Position: { x: 1, y: 3, z: -1 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
   IsPinned
 }
-"r_p3" {
+r_p3 {
   Position: { x: 3, y: 3, z: -1 }
   Velocity: { x: 0, y: 0, z: 0 }
   Mass: { 1.0 }
   Particle
   IsPinned
 }
-"r_tri_a" {
+r_tri_a {
   Triangle: {
-    v0: "r_p0", v1: "r_p2", v2: "r_p3",
+    v0: r_p0, v1: r_p2, v2: r_p3,
     mu: $mu, lambda: $lam, thickness: $thick,
     tu0: 0.5, tv0: 0.0,  tu1: 0.0, tv1: 0.5,  tu2: 1.0, tv2: 0.5
   }
   (BelongsTo, RightCloth)
 }
-"r_tri_b" {
+r_tri_b {
   Triangle: {
-    v0: "r_p1", v1: "r_p3", v2: "r_p2",
+    v0: r_p1, v1: r_p3, v2: r_p2,
     mu: $mu, lambda: $lam, thickness: $thick,
     tu0: 0.5, tv0: 1.0,  tu1: 1.0, tv1: 0.5,  tu2: 0.0, tv2: 0.5
   }
   (BelongsTo, RightCloth)
 }
-"r_hinge" { Hinge: { v0: "r_p0", v1: "r_p1", v2: "r_p2", v3: "r_p3", stiffness: $k_bend } }
+r_hinge { Hinge: { v0: r_p0, v1: r_p1, v2: r_p2, v3: r_p3, stiffness: $k_bend } }
 
 DefaultCamera {
   Position: { x: 0, y: 5, z: 8 }
@@ -141,6 +143,8 @@ DefaultCamera {
   }
 }
 
-graphics.ActiveCameraSource {
-  (graphics.ActiveCamera, DefaultCamera)
+graphics {
+  ActiveCameraSource {
+    (graphics.ActiveCamera, DefaultCamera)
+  }
 }

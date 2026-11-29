@@ -82,7 +82,7 @@ void run_d2() {
     int sim_steps = 0;
     int render_steps = 0;
 
-    auto sim_step = ecs.system("SimStep")
+    const auto sim_step = ecs.system("SimStep") // const: 4.2 non-const run(x) sets the callback
         .kind(0)
         .run([&](flecs::iter&) {
             sim_steps++;

@@ -2,10 +2,12 @@
 using cloth.particle
 using cloth.element
 
-Config.Scene {
-  dt { f32: { 1 / 60 } }
-  gravity { vec3r: { x: 0, y: -9.81, z: 0 } }
-  paused { bool: { false } }
+Config {
+  Scene {
+    dt { f32: { 1 / 60 } }
+    gravity { vec3r: { x: 0, y: -9.81, z: 0 } }
+    paused { bool: { false } }
+  }
 }
 
 const width = 10
@@ -141,7 +143,9 @@ MainCamera {
   }
 }
 
-graphics.ActiveCameraSource {
-  (graphics.ActiveCamera, MainCamera)
+graphics {
+  ActiveCameraSource {
+    (graphics.ActiveCamera, MainCamera)
+  }
 }
 

@@ -35,10 +35,10 @@ struct color4f : engine::vec4<color4f, Real> {
 
     static inline void meta(flecs::world& ecs) {
         ecs.component<color4f>("color4f")
-            .member("r", &color4f::x)
-            .member("g", &color4f::y)
-            .member("b", &color4f::z)
-            .member("a", &color4f::w);
+            .member(&color4f::x, "r")
+            .member(&color4f::y, "g")
+            .member(&color4f::z, "b")
+            .member(&color4f::w, "a");
     }
 };
 

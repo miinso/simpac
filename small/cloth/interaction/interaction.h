@@ -21,12 +21,12 @@ struct interaction {
         ecs.system("PickParticles")
             .kind(flecs::OnLoad)
             .run(systems::pick_particles)
-            .disable(0);
+            .enable();
 
         ecs.system("DragParticlesKinematic")
             .kind(graphics::PreRender)
             .run(systems::drag_particles_kinematic)
-            .disable(0);
+            .enable();
 
         ecs.system("DragParticlesSpring")
             .kind(graphics::PreRender)
@@ -36,17 +36,17 @@ struct interaction {
         ecs.system("DrawDragPlane")
             .kind(graphics::OnRender)
             .run(systems::draw_drag_plane_debug)
-            .disable(0);
+            .enable();
 
         ecs.system("PickTriangles")
             .kind(flecs::OnLoad)
             .run(systems::pick_triangles)
-            .disable(0);
+            .enable();
 
         ecs.system("DragTrianglesKinematic")
             .kind(graphics::PreRender)
             .run(systems::drag_triangles_kinematic)
-            .disable(0);
+            .enable();
 
         ecs.system("DragTrianglesSpring")
             .kind(graphics::PreRender)
@@ -56,7 +56,7 @@ struct interaction {
         ecs.system("DrawDragPlaneTri")
             .kind(graphics::OnRender)
             .run(systems::draw_drag_plane_debug_tri)
-            .disable(0);
+            .enable();
     }
 };
 
