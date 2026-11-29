@@ -20,7 +20,6 @@ cc_binary(
             "-sSTACK_SIZE=16mb",
             "-sINITIAL_HEAP=16mb",
             "-sMAXIMUM_MEMORY=1024mb",
-            "-sSINGLE_FILE",
             "-sMODULARIZE=1",
             "-sEXPORT_NAME=createModule",
             "-sMIN_WEBGL_VERSION=2",
