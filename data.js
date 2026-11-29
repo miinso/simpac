@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795935360570,
+  "lastUpdate": 1795935484013,
   "repoUrl": "https://github.com/miinso/simpac",
   "entries": {
     "cloth-implicit-euler": [
@@ -1512,6 +1512,48 @@ window.BENCHMARK_DATA = {
             "value": 134.45060069744403,
             "unit": "ms/iter",
             "extra": "iterations: 13\ncpu: 134.43650653846157 ms\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "46559594+miinso@users.noreply.github.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "4eac0085261192e4bddcb6dc8909b70e366f20bc",
+          "message": "chore: bump glfw 3.4 -> 3.5.1 (#11)\n\nFollow the source renames in the build file:\nhttps://github.com/glfw/glfw/releases/tag/3.5.1",
+          "timestamp": "2026-11-29T06:56:15Z",
+          "tree_id": "a04a7b1a061d5aeea0a97bb3ebed3be5e000b2dd",
+          "url": "https://github.com/miinso/simpac/commit/4eac0085261192e4bddcb6dc8909b70e366f20bc"
+        },
+        "date": 1795935483535,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_ClothImplicit/50/real_time",
+            "value": 6.401623894528645,
+            "unit": "ms/iter",
+            "extra": "iterations: 328\ncpu: 6.401241045731705 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/100/real_time",
+            "value": 27.94963836669922,
+            "unit": "ms/iter",
+            "extra": "iterations: 75\ncpu: 27.94698010666667 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/200/real_time",
+            "value": 127.13249524434407,
+            "unit": "ms/iter",
+            "extra": "iterations: 15\ncpu: 127.11683946666668 ms\nthreads: 1"
           }
         ]
       }
