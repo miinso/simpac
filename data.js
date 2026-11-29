@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795939949993,
+  "lastUpdate": 1795949503760,
   "repoUrl": "https://github.com/miinso/simpac",
   "entries": {
     "cloth-implicit-euler": [
@@ -1638,6 +1638,48 @@ window.BENCHMARK_DATA = {
             "value": 136.27389272054037,
             "unit": "ms/iter",
             "extra": "iterations: 15\ncpu: 136.25514419999996 ms\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "minseo.park.cs@gmail.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "committer": {
+            "email": "minseo.park.cs@gmail.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "distinct": true,
+          "id": "3e69217b74314c41ca2795e91828e8fb59dc2ee6",
+          "message": "test: acceptance test for the site\n\nBuilds the site with vitepress, serves it with the vercel headers and\nopens the pages that mount an app: ready, drawing, isolated, wasm\nfetched once, and ready again after leaving and coming back. Not\nhermetic, it uses small/vue/node_modules.\n\n  bazel test //small/vue:site_test",
+          "timestamp": "2026-11-29T19:30:32+09:00",
+          "tree_id": "ffc3ec601be5ea7a21e6641fbe9e83ed05a51de7",
+          "url": "https://github.com/miinso/simpac/commit/3e69217b74314c41ca2795e91828e8fb59dc2ee6"
+        },
+        "date": 1795949502692,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_ClothImplicit/50/real_time",
+            "value": 2.897444703038706,
+            "unit": "ms/iter",
+            "extra": "iterations: 737\ncpu: 2.8972181967435544 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/100/real_time",
+            "value": 15.615196092754392,
+            "unit": "ms/iter",
+            "extra": "iterations: 141\ncpu: 15.61387541843972 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/200/real_time",
+            "value": 74.32404057732944,
+            "unit": "ms/iter",
+            "extra": "iterations: 29\ncpu: 74.3163722068965 ms\nthreads: 1"
           }
         ]
       }
