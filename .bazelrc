@@ -24,6 +24,8 @@ build:windows --build_tag_filters=-wasm
 # Wasm builds: use --config=wasm
 build:wasm --noenable_platform_specific_config  # Disable auto platform detection
 build:wasm --build_tag_filters=wasm
+# what ships is optimized, and browser tests time the load. -c dbg still wins
+build:wasm --compilation_mode=opt
 build:wasm --cxxopt=-std=c++17
 build:wasm --host_cxxopt=-std=c++17
 

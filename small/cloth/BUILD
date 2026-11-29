@@ -124,7 +124,6 @@ cc_binary(
             "-sSTACK_SIZE=16mb",
             "-sINITIAL_HEAP=16mb",
             "-sMAXIMUM_MEMORY=1024mb",
-            "-sSINGLE_FILE",
             "-sWASMFS",
             "-sEXIT_RUNTIME=0",
             "-O2",
@@ -174,6 +173,31 @@ wasm_cc_binary(
     ],
     host = host,
     test = "//tools/web_test:smoke_test.mjs",
+) for host in [
+    "main",
+    "worker",
+]]
+
+# stopping the app in a worker gives its memory back.
+# args: mb over an empty page while running, and after a stop
+web_test(
+    name = "memory_test_worker",
+    app = ":webapp",
+    args = [
+        "130",
+        "65",
+    ],
+    host = "worker",
+    test = "//tools/web_test:memory_test.mjs",
+)
+
+# where the load time goes, by function:
+#   bazel test --config=wasm --linkopt=--profiling-funcs #     //small/cloth:profile_worker --test_output=all
+[web_test(
+    name = "profile_" + host,
+    app = ":webapp",
+    host = host,
+    test = "//tools/web_test:profile.mjs",
 ) for host in [
     "main",
     "worker",

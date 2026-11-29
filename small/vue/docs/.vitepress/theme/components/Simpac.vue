@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { withBase } from 'vitepress'
-import { SimpacWorker } from './worker-bridge.js'
+import { SimpacWorker } from '@bridge/index.js'
 
 const props = withDefaults(defineProps<{
   src: string

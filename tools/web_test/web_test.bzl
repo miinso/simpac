@@ -1,13 +1,32 @@
-"""browser test for a wasm app, on the main thread or in a worker."""
+"""js tests: plain node, and wasm apps in headless chrome."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
-_BRIDGE = "//small/vue:docs/.vitepress/theme/components/worker-bridge.js"
+_NODE = "@node22//:node_bin"
+
+def node_test(name, args, data = [], **kwargs):
+    """Runs the pinned node with args.
+
+    Args:
+      name: target name.
+      args: node arguments. files go in as $(rlocationpath ...).
+      data: every file the run reads.
+      **kwargs: passed to sh_test.
+    """
+    sh_test(
+        name = name,
+        srcs = ["//tools/web_test:run.sh"],
+        args = ["$(rlocationpath %s)" % _NODE] + args,
+        data = data + [_NODE],
+        use_bash_launcher = True,
+        **kwargs
+    )
 
 def web_test(name, test, app, host, args = []):
     """Runs a node test script against a wasm app in headless chrome.
 
     manual + wasm: only an explicit run builds the wasm and fetches chrome.
+    exclusive: one at a time.
 
         bazel test --config=wasm //pkg:name
 
@@ -18,28 +37,24 @@ def web_test(name, test, app, host, args = []):
       host: "main" (app on the main thread) or "worker" (behind the bridge).
       args: extra arguments for the test script.
     """
-    host_html = "//tools/web_test:host_%s.html" % host
-    sh_test(
+    files = [
+        test,
+        "//tools/web_test:browser.mjs",
+        "//tools/web_test:chrome",
+        "//tools/web_test:host_%s.html" % host,
+        "//web/bridge:index.js",
+        app,
+    ]
+    node_test(
         name = name,
-        srcs = ["//tools/web_test:run.sh"],
-        args = [
-            "$(rootpath %s)" % test,
-            "$(rootpath //tools/web_test:chrome)",
-            "$(rootpath //tools/web_test:browser.mjs)",
-            "$(rootpath %s)" % host_html,
-            "$(rootpath %s)" % _BRIDGE,
-            "$(rootpath %s)" % app,
-        ] + args,
-        data = [
-            test,
-            app,
-            host_html,
-            _BRIDGE,
-            "//tools/web_test:browser.mjs",
-            "//tools/web_test:chrome",
+        args = ["--test-reporter=spec"] + ["$(rlocationpath %s)" % f for f in files] + args,
+        data = files + [
             "//tools/web_test:chrome_files",
+            "//web/bridge",
         ],
+        # exclusive: the tests time the app. a second chrome next to it skews that
         tags = [
+            "exclusive",
             "manual",
             "wasm",
         ],

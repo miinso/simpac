@@ -5,6 +5,8 @@ load("//tools/web_test:web_test.bzl", "web_test")
 cc_binary(
     name = "main",
     srcs = ["main.cpp"],
+    # the files --embed-file reads. a sandboxed link cannot see them otherwise
+    additional_linker_inputs = ["//:resources"],
     copts = select({
         "@platforms//os:emscripten": ["-O2"],
         "//conditions:default": ["-O2"],
@@ -20,7 +22,6 @@ cc_binary(
             "-sSTACK_SIZE=16mb",
             "-sINITIAL_HEAP=16mb",
             "-sMAXIMUM_MEMORY=1024mb",
-            "-sSINGLE_FILE",
             "-sMODULARIZE=1",
             "-sEXPORT_NAME=createModule",
             "-sMIN_WEBGL_VERSION=2",
@@ -57,3 +58,16 @@ wasm_cc_binary(
     "main",
     "worker",
 ]]
+
+# the near-empty app: what any app costs before it does anything.
+# args: mb over an empty page while running, and after a stop
+web_test(
+    name = "memory_test_worker",
+    app = ":webapp",
+    args = [
+        "70",
+        "60",
+    ],
+    host = "worker",
+    test = "//tools/web_test:memory_test.mjs",
+)

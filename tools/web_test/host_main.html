@@ -7,9 +7,10 @@
 <script>
 // app on the main thread: no worker, no bridge. the reference behavior
 const canvas = document.getElementById('canvas');
-const dpr = window.devicePixelRatio || 1;
-canvas.width = 800 * dpr;
-canvas.height = 600 * dpr;
+// canvas pixels per css pixel. Simpac.vue picks its own, so tests can too
+const ratio = Number(new URLSearchParams(location.search).get('ratio')) || window.devicePixelRatio;
+canvas.width = 800 * ratio;
+canvas.height = 600 * ratio;
 createModule({
   canvas,
   print: (text) => console.log('[app] ' + text),
