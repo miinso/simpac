@@ -1,0 +1,173 @@
+import assert from 'node:assert/strict';
+import { afterEach, beforeEach, test } from 'node:test';
+import { reports as reportNames } from './protocol.js';
+import { SimpacWorker } from './index.js';
+
+// the page side with a fake Worker. node has none of these globals
+class FakeWorker {
+  static made = [];
+  constructor(url, options) {
+    Object.assign(this, { url: String(url), options, posted: [], transfers: [], terminated: false });
+    FakeWorker.made.push(this);
+  }
+  postMessage(message, transfer) { this.posted.push(message); this.transfers.push(transfer); }
+  terminate() { this.terminated = true; }
+  // the worker reports to the page
+  report(type, payload) { this.onmessage({ data: { type, payload } }); }
+  sent(type) { return this.posted.filter((m) => m.type === type).map((m) => m.payload); }
+}
+const real = {};
+let compiles;
+beforeEach(() => {
+  for (const k of ['Worker', 'location', 'fetch']) real[k] = globalThis[k];
+  real.compileStreaming = WebAssembly.compileStreaming;
+  FakeWorker.made = [];
+  compiles = 0;
+  globalThis.Worker = FakeWorker;
+  globalThis.location = { href: 'http://site/docs/page' };
+  globalThis.fetch = async (url) => url;
+  WebAssembly.compileStreaming = async (source) => { compiles++; return { compiledFrom: await source }; };
+});
+afterEach(() => {
+  for (const k of ['Worker', 'location', 'fetch']) globalThis[k] = real[k];
+  WebAssembly.compileStreaming = real.compileStreaming;
+});
+
+const offscreen = { offscreen: true };
+const canvas = () => ({ style: {}, transferControlToOffscreen: () => offscreen });
+// a started app with input off, and what its callbacks heard
+function started(wasmUrl = null, options = {}) {
+  const heard = [];
+  const app = new SimpacWorker(canvas(), wasmUrl, 'app/main.js', {
+    enableInput: false,
+    onReady: () => heard.push(['ready']),
+    onLog: (text) => heard.push(['log', text]),
+    onError: (message, detail) => heard.push(['error', message, detail]),
+    onShutdown: () => heard.push(['shutdown']),
+    ...options,
+  });
+  app.start();
+  return { app, worker: FakeWorker.made.at(-1), heard };
+}
+const tick = () => new Promise((r) => setTimeout(r, 0));
+
+test('When asked what it accepts from the worker, Then it is exactly the reports in the protocol', () => {
+  const { app } = started();
+  assert.deepEqual(Object.keys(app._reports).sort(), [...reportNames].sort());
+});
+
+test('When it starts, Then a module worker gets one init with the canvas and absolute urls', () => {
+  const { worker } = started();
+  assert.match(worker.url, /\/worker\.js$/);
+  assert.deepEqual(worker.options, { type: 'module' });
+  const [init] = worker.sent('init');
+  assert.equal(init.scriptUrl, 'http://site/docs/app/main.js');
+  assert.equal(init.canvas, offscreen);
+  assert.equal(init.moduleFactoryName, 'createModule');
+  assert.deepEqual(worker.transfers[0], [offscreen]);
+});
+
+test('When started twice, Then there is still one worker', () => {
+  const { app } = started();
+  app.start();
+  assert.equal(FakeWorker.made.length, 1);
+});
+
+test('Given a single-file app, When it starts, Then nothing is compiled on the page', async () => {
+  const { worker } = started(null);
+  await tick();
+  assert.equal(worker.sent('init')[0].hasWasm, false);
+  assert.deepEqual([compiles, worker.sent('wasm').length], [0, 0]);
+});
+
+test('Given an app with its own wasm file, When it starts, Then the page compiles it and sends the module', async () => {
+  const { worker } = started('app/a.wasm');
+  await tick();
+  assert.equal(worker.sent('init')[0].hasWasm, true);
+  assert.deepEqual(worker.sent('wasm'), [{ compiledFrom: 'http://site/docs/app/a.wasm' }]);
+});
+
+test('Given two apps on one wasm url, When both start, Then it is compiled once and both get the same module', async () => {
+  const first = started('app/b.wasm');
+  const second = started('app/b.wasm');
+  await tick();
+  assert.equal(compiles, 1);
+  assert.equal(first.worker.sent('wasm')[0], second.worker.sent('wasm')[0]);
+});
+
+test('Given a wasm that fails to compile, When the app starts, Then the page hears an error and the next start compiles again', async () => {
+  WebAssembly.compileStreaming = async () => { compiles++; throw new Error('bad wasm'); };
+  const { heard } = started('app/c.wasm');
+  await tick();
+  assert.deepEqual(heard, [['error', 'Failed to compile wasm', 'Error: bad wasm']]);
+  started('app/c.wasm');
+  await tick();
+  assert.equal(compiles, 2);
+});
+
+test('When the worker reports ready, log, error and shutdown, Then the callbacks hear them', () => {
+  const { app, worker, heard } = started();
+  worker.report('ready');
+  assert.equal(app.ready, true);
+  worker.report('log', { text: 'out' });
+  worker.report('error', { message: 'bad' });
+  worker.report('shutdown');
+  assert.equal(app.ready, false);
+  assert.deepEqual(heard, [['ready'], ['log', 'out'], ['error', 'bad', ''], ['shutdown']]);
+});
+
+test('When the app hides the cursor, Then the canvas cursor follows', () => {
+  const { app, worker } = started();
+  worker.report('cursor', { visible: false });
+  assert.equal(app.canvas.style.cursor, 'none');
+  worker.report('cursor', { visible: true });
+  assert.equal(app.canvas.style.cursor, 'default');
+});
+
+test('When the worker sends something outside the protocol, Then it is reported as an error', () => {
+  const { worker, heard } = started();
+  worker.report('event', { name: 'x' });
+  assert.deepEqual(heard, [['error', 'unknown report', 'event']]);
+});
+
+test('When an export is called, Then the request carries a fresh id and resolves with the reply', async () => {
+  const { app, worker } = started();
+  const a = app.call('_add', 2, 3);
+  const b = app.callCwrap('req', 'string', ['string'], 'x');
+  const [first] = worker.sent('call');
+  const [second] = worker.sent('cwrap');
+  assert.deepEqual(first, { id: first.id, fn: '_add', args: [2, 3] });
+  assert.notEqual(first.id, second.id);
+  worker.report('reply', { id: second.id, result: 'pong' });
+  worker.report('reply', { id: first.id, result: 5 });
+  assert.deepEqual(await Promise.all([a, b]), [5, 'pong']);
+});
+
+test('When the reply is an error, Then the request rejects with its text', async () => {
+  const { app, worker } = started();
+  const read = app.fsRead('/nope');
+  worker.report('reply', { id: worker.sent('fsRead')[0].id, error: 'path missing' });
+  await assert.rejects(read, /path missing/);
+});
+
+test('Given no worker yet, When an export is called, Then the request rejects', async () => {
+  const app = new SimpacWorker(canvas(), null, 'app/main.js');
+  await assert.rejects(app.call('_f'), /worker not running/);
+});
+
+test('When it is terminated, Then the worker ends, open requests reject, and a late reply is ignored', async () => {
+  const { app, worker } = started();
+  const open = app.call('_slow');
+  app.terminate();
+  assert.equal(worker.terminated, true);
+  assert.equal(app.worker, null);
+  await assert.rejects(open, /worker terminated/);
+  worker.report('reply', { id: worker.sent('call')[0].id, result: 1 });
+});
+
+test('When shutdown is asked, Then the worker gets the command and keeps running', () => {
+  const { app, worker } = started();
+  app.shutdown();
+  assert.equal(worker.sent('shutdown').length, 1);
+  assert.equal(worker.terminated, false);
+});
