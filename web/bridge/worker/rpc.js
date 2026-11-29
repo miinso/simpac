@@ -1,12 +1,12 @@
 // calls from the main thread into the wasm module. every request carries an
-// id and gets exactly one <type>Result or <type>Error back.
+// id and gets exactly one reply back: { id, result } or { id, error }.
 
 // null list = everything allowed
 const allowed = (list, name) => !list || list.has(name);
 const toSet = (list) => (Array.isArray(list) ? new Set(list) : null);
 
 export function makeRpc(send) {
-  const rpc = { module: null, exports: null, cwraps: null };
+  const rpc = { module: null, exports: null, cwraps: null, commands: {} };
   const wrapped = new Map(); // cwrap is slow to build, keep one per signature
 
   rpc.allow = (exportsList, cwrapList) => {
@@ -43,16 +43,18 @@ export function makeRpc(send) {
     },
   };
 
-  rpc.handles = (type) => Object.hasOwn(ops, type);
-  rpc.handle = (type, payload = {}) => {
-    const { id } = payload;
-    if (!rpc.module) return send(type + 'Error', { id, message: 'module not ready' });
-    try {
-      send(type + 'Result', { id, result: ops[type](rpc.module, payload) });
-    } catch (err) {
-      send(type + 'Error', { id, message: String(err) });
-    }
-  };
+  // one command per op: run it, answer with one reply
+  for (const type in ops) {
+    rpc.commands[type] = (payload = {}) => {
+      const { id } = payload;
+      if (!rpc.module) return send('reply', { id, error: 'module not ready' });
+      try {
+        send('reply', { id, result: ops[type](rpc.module, payload) });
+      } catch (err) {
+        send('reply', { id, error: String(err) });
+      }
+    };
+  }
 
   return rpc;
 }
