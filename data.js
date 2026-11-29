@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795934008634,
+  "lastUpdate": 1795934150192,
   "repoUrl": "https://github.com/miinso/simpac",
   "entries": {
     "cloth-implicit-euler": [
@@ -1428,6 +1428,48 @@ window.BENCHMARK_DATA = {
             "value": 138.9614741007487,
             "unit": "ms/iter",
             "extra": "iterations: 15\ncpu: 138.94551720000007 ms\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "46559594+miinso@users.noreply.github.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f892d063922d405bbb7f4250f870f11adbc5cc27",
+          "message": "chore: bump raylib 6.0 -> 6.2 (#10)\n\nPrebuilt archives go to 6.2 and raylib-latest to master e045e8f:\nhttps://github.com/raysan5/raylib/releases/tag/6.2",
+          "timestamp": "2026-11-29T06:33:42Z",
+          "tree_id": "96bb6c5b9f9058e7f24950b2c51fa2853c1270c4",
+          "url": "https://github.com/miinso/simpac/commit/f892d063922d405bbb7f4250f870f11adbc5cc27"
+        },
+        "date": 1795934149391,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_ClothImplicit/50/real_time",
+            "value": 6.455648896152987,
+            "unit": "ms/iter",
+            "extra": "iterations: 326\ncpu: 6.455250236196317 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/100/real_time",
+            "value": 28.19485346476237,
+            "unit": "ms/iter",
+            "extra": "iterations: 75\ncpu: 28.190793413333328 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/200/real_time",
+            "value": 125.88126957416534,
+            "unit": "ms/iter",
+            "extra": "iterations: 16\ncpu: 125.87170874999987 ms\nthreads: 1"
           }
         ]
       }
