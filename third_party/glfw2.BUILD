@@ -73,7 +73,6 @@ _LINUX_HDRS = [
     "src/posix_thread.h",
     "src/posix_time.h",
     "src/x11_platform.h",
-    "src/xkb_unicode.h",
 ]
 
 _MACOS_SRCS = [
@@ -82,7 +81,7 @@ _MACOS_SRCS = [
     "src/cocoa_monitor.m",
     "src/cocoa_window.m",
     "src/nsgl_context.m",
-    "src/cocoa_time.c",
+    "src/macos_time.c",
     "src/posix_module.c",
     "src/posix_thread.c",
 ]
@@ -90,7 +89,7 @@ _MACOS_SRCS = [
 _MACOS_HDRS = [
     "src/cocoa_platform.h",
     "src/cocoa_joystick.h",
-    "src/cocoa_time.h",
+    "src/macos_time.h",
     "src/posix_thread.h",
 ]
 
@@ -180,6 +179,10 @@ cc_library(
             "IOKit",
             "-framework",
             "CoreVideo",
+            "-framework",
+            "QuartzCore",
+            "-framework",
+            "CoreFoundation",
         ],
         "//conditions:default": [],
     }),

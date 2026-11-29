@@ -160,7 +160,7 @@ http_archive(
 ##
 # GLFW2 (post 3.3 glfw has many breaking changes hence the name)
 ##
-GLFW2_VERSION = "3.4"
+GLFW2_VERSION = "3.5.1"
 
 http_archive(
     name = "glfw2",
