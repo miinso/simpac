@@ -124,7 +124,6 @@ cc_binary(
             "-sSTACK_SIZE=16mb",
             "-sINITIAL_HEAP=16mb",
             "-sMAXIMUM_MEMORY=1024mb",
-            "-sSINGLE_FILE",
             "-sWASMFS",
             "-sEXIT_RUNTIME=0",
             "-O2",
