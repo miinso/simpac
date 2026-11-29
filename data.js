@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795931147596,
+  "lastUpdate": 1795931296042,
   "repoUrl": "https://github.com/miinso/simpac",
   "entries": {
     "cloth-implicit-euler": [
@@ -1344,6 +1344,48 @@ window.BENCHMARK_DATA = {
             "value": 104.55523729324341,
             "unit": "ms/iter",
             "extra": "iterations: 20\ncpu: 104.55051835000003 ms\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "46559594+miinso@users.noreply.github.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "80740bd7f4fba5799977dc858e5f7dabd9d5791e",
+          "message": "chore: bump flecs 4.1.5 -> 4.2.0 (#9)\n\nPort code and scene scripts to the 4.2 breaking changes:\nhttps://github.com/SanderMertens/flecs/releases/tag/v4.2.0",
+          "timestamp": "2026-11-29T05:46:06Z",
+          "tree_id": "1fea3a6d83a68c6f5349adaa5ed70a044b547d78",
+          "url": "https://github.com/miinso/simpac/commit/80740bd7f4fba5799977dc858e5f7dabd9d5791e"
+        },
+        "date": 1795931295144,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_ClothImplicit/50/real_time",
+            "value": 6.396290016754057,
+            "unit": "ms/iter",
+            "extra": "iterations: 329\ncpu: 6.395937893617021 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/100/real_time",
+            "value": 28.08086181941785,
+            "unit": "ms/iter",
+            "extra": "iterations: 76\ncpu: 28.078082855263155 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/200/real_time",
+            "value": 129.00081276893616,
+            "unit": "ms/iter",
+            "extra": "iterations: 16\ncpu: 128.99285012499996 ms\nthreads: 1"
           }
         ]
       }
