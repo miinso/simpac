@@ -12,7 +12,7 @@ let worker;
 
 // tests call these to restart the app, like a page mounting the component again.
 // a canvas handed to a worker cannot be taken back, so each start makes a new one
-window.start = () => {
+const start = () => {
   const canvas = document.createElement('canvas');
   canvas.id = 'canvas';
   canvas.width = 800 * ratio;
@@ -27,6 +27,7 @@ window.start = () => {
   });
   worker.start();
 };
-window.stop = () => worker.terminate();
-window.start();
+// not window.stop: that one is a browser builtin
+window.app = { start, stop: () => worker.terminate() };
+start();
 </script>

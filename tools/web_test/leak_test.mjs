@@ -20,9 +20,9 @@ const settled = async () => {
   return Math.round(await t.memory());
 };
 const restart = async () => {
-  await t.evaluate('stop()');
+  await t.evaluate('app.stop()');
   t.lines.length = 0;
-  await t.evaluate('start()');
+  await t.evaluate('app.start()');
   return t.ready();
 };
 
