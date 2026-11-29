@@ -90,28 +90,5 @@ void close_window();
 
 // camera helpers live in `graphics::camera`.
 
-// send an event from worker-hosted WASM to the main thread
-inline void emit_worker_event(const char* name, const char* payload) {
-#ifdef __EMSCRIPTEN__
-    const char* safe_name = name ? name : "";
-    const char* safe_payload = payload ? payload : "";
-    EM_ASM({
-        const eventName = UTF8ToString($0);
-        const rawPayload = UTF8ToString($1);
-        let data = null;
-        if (rawPayload && rawPayload.length) {
-            try {
-                data = JSON.parse(rawPayload);
-            } catch (err) {
-                data = rawPayload;
-            }
-        }
-        postMessage({ type: 'event', payload: { name: eventName, data } });
-    }, safe_name, safe_payload);
-#else
-    (void)name;    // TODO: [[maybe_unused]]? or wrap whole thing in #ifdef (EMC++12)
-    (void)payload;
-#endif
-}
 
 } // namespace graphics
