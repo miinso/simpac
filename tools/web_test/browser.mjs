@@ -49,7 +49,9 @@ export async function open(argv) {
   chrome = spawn(chromePath, [
     '--remote-debugging-port=0', `--user-data-dir=${profile}`,
     '--no-first-run', '--no-sandbox', '--window-size=800,600',
-    '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', 'about:blank',
+    // the real gpu where there is one, so load times mean something. software
+    // rendering otherwise: a webgl context in a worker then costs about 300 ms
+    '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', 'about:blank',
   ], { stdio: 'ignore' });
   chrome.on('error', (e) => die('cannot start chrome: ' + e.message));
 
@@ -124,10 +126,17 @@ export async function open(argv) {
     return Number(execFileSync('ps', ['-o', 'rss=', '-p', String(pid)], { encoding: 'utf8' })) / 1024;
   }
 
+  // what draws: a real gpu or software (swiftshader)
+  const gpu = () => evaluate(`(() => {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'unknown';
+  })()`);
+
   // lines the host page marks as errors, or uncaught page exceptions
   const errors = () => lines.filter((l) => l.startsWith('[err]') || l.startsWith('[exception]'));
 
-  return { cdp, lines, load, ready, evaluate, memory, errors, close, die, extra };
+  return { cdp, lines, load, ready, evaluate, memory, gpu, errors, close, die, extra };
 }
 
 // poll until pred() holds. false if it never did
