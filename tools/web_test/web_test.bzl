@@ -2,7 +2,6 @@
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
-_BRIDGE = "//small/vue:docs/.vitepress/theme/components/worker-bridge.js"
 
 def web_test(name, test, app, host, args = []):
     """Runs a node test script against a wasm app in headless chrome.
@@ -24,17 +23,18 @@ def web_test(name, test, app, host, args = []):
         srcs = ["//tools/web_test:run.sh"],
         args = [
             "$(rootpath %s)" % test,
-            "$(rootpath //tools/web_test:chrome)",
             "$(rootpath //tools/web_test:browser.mjs)",
+            "$(rootpath //tools/web_test:chrome)",
             "$(rootpath %s)" % host_html,
-            "$(rootpath %s)" % _BRIDGE,
+            "$(rootpath //web/bridge:index.js)",
             "$(rootpath %s)" % app,
         ] + args,
         data = [
             test,
             app,
             host_html,
-            _BRIDGE,
+            "//web/bridge",
+            "//web/bridge:index.js",
             "//tools/web_test:browser.mjs",
             "//tools/web_test:chrome",
             "//tools/web_test:chrome_files",

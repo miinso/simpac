@@ -4,16 +4,15 @@
 <style>html, body { margin: 0 } canvas { display: block; width: 800px; height: 600px }</style>
 <canvas id="canvas"></canvas>
 <script type="module">
-import { SimpacWorker } from './worker-bridge.js';
+import { SimpacWorker } from './bridge/index.js';
 
 // app in a worker behind the bridge: same wiring as Simpac.vue, minus vue.
-// backing store in device pixels. the worker is a blob, so it needs absolute urls
+// backing store in device pixels
 const canvas = document.getElementById('canvas');
 const dpr = window.devicePixelRatio || 1;
 canvas.width = 800 * dpr;
 canvas.height = 600 * dpr;
-const url = (name) => new URL(name, location.href).href;
-const worker = new SimpacWorker(canvas, url('main.wasm'), url('main.js'), {
+const worker = new SimpacWorker(canvas, 'main.wasm', 'main.js', {
   allowContextMenu: true,
   // Simpac.vue pushes the canvas size once the app is up. do the same
   onReady: () => worker.call('_emscripten_resize', canvas.width, canvas.height).then(() => console.log('[host] ready')),

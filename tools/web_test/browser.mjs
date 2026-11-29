@@ -9,9 +9,9 @@ import path from 'node:path';
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// argv after the harness path: <chrome> <host.html> <worker-bridge.js> <main.js> [extra...]
+// argv after the harness path: <chrome> <host.html> <bridge/index.js> <main.wasm> [extra...]
 export async function open(argv) {
-  const [chromePath, hostHtml, bridgeJs, appJs, ...extra] = argv;
+  const [chromePath, hostHtml, bridgeJs, appWasm, ...extra] = argv;
   const verbose = !!process.env.TEST_VERBOSE; // echo the page console
 
   let chrome, server, profile;
@@ -24,16 +24,16 @@ export async function open(argv) {
   // hard stop. a stuck browser must never hang the test
   setTimeout(() => die('watchdog: test did not finish in 90s'), 90000).unref();
 
-  const files = {
-    '/': [hostHtml, 'text/html'],
-    '/worker-bridge.js': [bridgeJs, 'text/javascript'],
-    '/main.js': [appJs, 'text/javascript'],
-  };
+  // wasm_cc_binary names main.wasm as its output. the js loader sits next to it
+  const files = { '/': hostHtml, '/main.js': appWasm.replace(/[.]wasm$/, '.js') };
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm' };
   server = http.createServer((req, res) => {
-    const f = files[req.url.split('?')[0]];
-    if (!f) { res.writeHead(404); res.end(); return; }
-    res.writeHead(200, { 'Content-Type': f[1] });
-    fs.createReadStream(f[0]).pipe(res);
+    const url = req.url.split('?')[0];
+    // the bridge is a folder of modules: /bridge/* comes from next to index.js
+    const file = files[url] ?? (url.startsWith('/bridge/') ? path.join(path.dirname(bridgeJs), url.slice(8)) : '');
+    if (!fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'Content-Type': types[path.extname(file)] });
+    fs.createReadStream(file).pipe(res);
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const origin = `http://127.0.0.1:${server.address().port}`;

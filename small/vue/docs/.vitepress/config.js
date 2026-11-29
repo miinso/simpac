@@ -4,6 +4,7 @@ import basicSsl from '@vitejs/plugin-basic-ssl';
 import { katex } from '@mdit/plugin-katex';
 import { rctEmojiPlugin } from './plugins/rctEmoji.js';
 
+const bridge = fileURLToPath(new URL('../../../../web/bridge', import.meta.url));
 const isVercelDev = process.env.VERCEL_DEV === '1';
 
 export default defineConfig({
@@ -11,10 +12,12 @@ export default defineConfig({
     resolve: {
       alias: {
         '@simpac': fileURLToPath(new URL('./theme', import.meta.url)),
+        '@bridge': bridge,
       },
     },
     plugins: isVercelDev ? [] : [basicSsl()],
     server: {
+      fs: { allow: [bridge] }, // lives outside the site root
       https: false, // enable if needed for cross-origin isolation
       headers: {
         'Cross-Origin-Opener-Policy': 'same-origin',

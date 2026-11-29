@@ -1,7 +1,7 @@
 // checks that injected input reaches raylib in the polyfill app. the app
 // prints one "[input]" line per state change; this reads them from the page
 // console. the same checks run for the worker and the main thread host.
-// usage: node input_test.mjs <browser.mjs> <chrome> <host.html> <worker-bridge.js> <main.js>
+// usage: node input_test.mjs <browser.mjs> <chrome> <host.html> <bridge/index.js> <main.wasm>
 import { pathToFileURL } from 'node:url';
 
 const { open, check, sleep } = await import(pathToFileURL(process.argv[2]));

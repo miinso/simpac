@@ -1,6 +1,6 @@
 // smoke test for any wasm app: it boots, prints the expected lines, keeps
 // drawing new frames, and reports no errors.
-// usage: node smoke_test.mjs <browser.mjs> <chrome> <host.html> <worker-bridge.js> <main.js> [text...]
+// usage: node smoke_test.mjs <browser.mjs> <chrome> <host.html> <bridge/index.js> <main.wasm> [text...]
 import { pathToFileURL } from 'node:url';
 
 const { open, check, sleep } = await import(pathToFileURL(process.argv[2]));
