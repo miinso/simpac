@@ -178,3 +178,11 @@ wasm_cc_binary(
     "main",
     "worker",
 ]]
+
+# stopping the app in a worker gives its memory back
+web_test(
+    name = "leak_test_worker",
+    app = ":webapp",
+    host = "worker",
+    test = "//tools/web_test:leak_test.mjs",
+)
