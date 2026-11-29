@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795931296042,
+  "lastUpdate": 1795934008634,
   "repoUrl": "https://github.com/miinso/simpac",
   "entries": {
     "cloth-implicit-euler": [
@@ -1386,6 +1386,48 @@ window.BENCHMARK_DATA = {
             "value": 129.00081276893616,
             "unit": "ms/iter",
             "extra": "iterations: 16\ncpu: 128.99285012499996 ms\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "minseo.park.cs@gmail.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "committer": {
+            "email": "minseo.park.cs@gmail.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "distinct": true,
+          "id": "5f175fcad5a98a6e06cfb2a268ab72e5833e3706",
+          "message": "chore: bump raylib 6.0 -> 6.2\n\nPrebuilt archives go to 6.2 and raylib-latest to master e045e8f:\nhttps://github.com/raysan5/raylib/releases/tag/6.2",
+          "timestamp": "2026-11-29T14:53:33+09:00",
+          "tree_id": "96bb6c5b9f9058e7f24950b2c51fa2853c1270c4",
+          "url": "https://github.com/miinso/simpac/commit/5f175fcad5a98a6e06cfb2a268ab72e5833e3706"
+        },
+        "date": 1795934007863,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_ClothImplicit/50/real_time",
+            "value": 4.251565738600128,
+            "unit": "ms/iter",
+            "extra": "iterations: 490\ncpu: 4.250799522448979 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/100/real_time",
+            "value": 25.35101229494268,
+            "unit": "ms/iter",
+            "extra": "iterations: 88\ncpu: 25.349018965909092 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/200/real_time",
+            "value": 138.9614741007487,
+            "unit": "ms/iter",
+            "extra": "iterations: 15\ncpu: 138.94551720000007 ms\nthreads: 1"
           }
         ]
       }
