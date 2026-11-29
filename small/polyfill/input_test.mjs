@@ -2,108 +2,142 @@
 // prints one "[input]" line per state change; this reads them from the page
 // console. the same checks run for the worker and the main thread host.
 // usage: node input_test.mjs <browser.mjs> <chrome> <host.html> <bridge/index.js> <main.wasm>
+import assert from 'node:assert/strict';
+import { after, before, describe, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-const { open, check, sleep } = await import(pathToFileURL(process.argv[2]));
+const { open, until, sleep } = await import(pathToFileURL(process.argv[2]));
 const t = await open(process.argv.slice(3));
 const { cdp } = t;
+// kill, do not ask. waiting on the browser can hang
+after(() => t.close());
 
 // last "[input]" line, parsed
 const state = () => {
-  for (let i = t.lines.length - 1; i >= 0; i--) {
-    const at = t.lines[i].indexOf('[input] ');
-    if (at >= 0) return Object.fromEntries(t.lines[i].slice(at + 8).split(' ').map((kv) => kv.split('=')));
-  }
-  return null;
+  const line = t.lines.findLast((l) => l.includes('[input] '));
+  return line && Object.fromEntries(line.slice(line.indexOf('[input] ') + 8).split(' ').map((kv) => kv.split('=')));
+};
+// the app's state comes to satisfy pred
+const sees = async (pred, timeout = 5000) => {
+  const ok = await until(() => { const s = state(); return s && pred(s); }, timeout);
+  assert.ok(ok, 'last state: ' + JSON.stringify(state()));
 };
 
-let failed = 0;
-let label = '';
-const want = async (name, pred, timeout = 5000) => {
-  const ok = await check(label + name, () => { const s = state(); return s && pred(s); },
-    () => '\n       last state: ' + JSON.stringify(state()), timeout);
-  if (!ok) failed++;
-};
 const mouse = (type, x, y, button = 'none', buttons = 0) =>
   cdp('Input.dispatchMouseEvent', { type, x, y, button, buttons, clickCount: type === 'mouseMoved' ? 0 : 1 });
+const wheel = (deltaY) => cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 200, y: 150, deltaX: 0, deltaY });
 const key = (type, k, code, vk) =>
   cdp('Input.dispatchKeyEvent', { type, key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk });
 const touch = (type, pts) =>
   cdp('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
 
-// input goes in as css pixels. the app works in device pixels, so it
-// reports css * dpr
-async function run(dpr) {
-  label = `dpr ${dpr}: `;
+// steps in one block build on each other: a button stays down until released.
+// input goes in as css pixels. the app works in device pixels, so it reports css * dpr
+for (const dpr of [1, 2]) describe(`Given the app at device pixel ratio ${dpr}`, () => {
   const near = (s, x, y) => {
     const [mx, my] = s.mouse.split(',').map(Number);
     return Math.abs(mx - x * dpr) <= dpr && Math.abs(my - y * dpr) <= dpr;
   };
-  await t.load(dpr);
-  await want('screen size is the canvas in device pixels', (s) => s.screen === `${800 * dpr}x${600 * dpr}`, 15000);
+  before(() => t.load(dpr));
 
-  // mouse
-  await mouse('mouseMoved', 400, 300);
-  await want('mouse move sets mode and position', (s) => s.mode === 'MOUSE' && near(s, 400, 300));
-  await mouse('mouseMoved', 123, 45);
-  await want('mouse position follows the pointer', (s) => near(s, 123, 45));
-  await mouse('mousePressed', 123, 45, 'left', 1);
-  await want('left button down', (s) => s.L === '1');
-  await mouse('mouseMoved', 200, 150, 'left', 1);
-  await want('drag keeps the button down and moves', (s) => s.L === '1' && near(s, 200, 150));
-  await mouse('mouseReleased', 200, 150, 'left', 0);
-  await want('left button up', (s) => s.L === '0');
-  await mouse('mousePressed', 200, 150, 'right', 2);
-  await want('right button down', (s) => s.R === '1');
-  await mouse('mouseReleased', 200, 150, 'right', 0);
-  await want('right button up', (s) => s.R === '0');
+  test('When it starts, Then the screen is the canvas in device pixels', () =>
+    sees((s) => s.screen === `${800 * dpr}x${600 * dpr}`, 15000));
 
-  // wheel. scrolling up (deltaY < 0) is positive in raylib
-  const wheel0 = Number(state().wheel);
-  await cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 200, y: 150, deltaX: 0, deltaY: -120 });
-  await want('wheel up increases the wheel total', (s) => Number(s.wheel) > wheel0);
-  const wheel1 = Number(state().wheel);
-  await cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 200, y: 150, deltaX: 0, deltaY: 120 });
-  await want('wheel down decreases the wheel total', (s) => Number(s.wheel) < wheel1);
+  describe('Given a mouse', () => {
+    test('When it moves, Then the app is in mouse mode at that position', async () => {
+      await mouse('mouseMoved', 400, 300);
+      await sees((s) => s.mode === 'MOUSE' && near(s, 400, 300));
+    });
+    test('When it moves again, Then the position follows', async () => {
+      await mouse('mouseMoved', 123, 45);
+      await sees((s) => near(s, 123, 45));
+    });
+    test('When the left button is pressed, Then it is down', async () => {
+      await mouse('mousePressed', 123, 45, 'left', 1);
+      await sees((s) => s.L === '1');
+    });
+    test('When the mouse drags, Then the button stays down and the position moves', async () => {
+      await mouse('mouseMoved', 200, 150, 'left', 1);
+      await sees((s) => s.L === '1' && near(s, 200, 150));
+    });
+    test('When the left button is released, Then it is up', async () => {
+      await mouse('mouseReleased', 200, 150, 'left', 0);
+      await sees((s) => s.L === '0');
+    });
+    test('When the right button is pressed and released, Then it goes down and up', async () => {
+      await mouse('mousePressed', 200, 150, 'right', 2);
+      await sees((s) => s.R === '1');
+      await mouse('mouseReleased', 200, 150, 'right', 0);
+      await sees((s) => s.R === '0');
+    });
+    // scrolling up (deltaY < 0) is positive in raylib
+    test('When the wheel scrolls up, Then the wheel total grows', async () => {
+      const before = Number(state().wheel);
+      await wheel(-120);
+      await sees((s) => Number(s.wheel) > before);
+    });
+    test('When the wheel scrolls down, Then the wheel total shrinks', async () => {
+      const before = Number(state().wheel);
+      await wheel(120);
+      await sees((s) => Number(s.wheel) < before);
+    });
+  });
 
-  // keyboard. the bridge listens on the canvas, so it needs focus
-  await cdp('Runtime.evaluate', { expression: "document.getElementById('canvas').focus()" });
-  await key('rawKeyDown', 'ArrowLeft', 'ArrowLeft', 37);
-  await want('arrow key down', (s) => s.arrows === '--L-');
-  await key('keyUp', 'ArrowLeft', 'ArrowLeft', 37);
-  await want('arrow key up', (s) => s.arrows === '----');
-  await key('rawKeyDown', ' ', 'Space', 32);
-  await want('space down', (s) => s.space === '1');
-  await key('keyUp', ' ', 'Space', 32);
-  await want('space up', (s) => s.space === '0');
-  await key('rawKeyDown', 'a', 'KeyA', 65);
-  await key('keyUp', 'a', 'KeyA', 65);
-  await want('key press reports raylib KEY_A', (s) => s.key === '65');
+  // the bridge listens on the canvas, so it needs focus
+  describe('Given a keyboard and a focused canvas', () => {
+    before(() => cdp('Runtime.evaluate', { expression: "document.getElementById('canvas').focus()" }));
 
-  // touch. raylib wants a few frames of movement before it calls it a drag or pinch
-  await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-  await touch('touchStart', [[300, 200]]);
-  await want('one finger down', (s) => s.touch === '1' && s.mode === 'TOUCH');
-  for (let i = 1; i <= 8; i++) { await touch('touchMove', [[300 + i * 10, 200 + i * 10]]); await sleep(40); }
-  await want('one finger drag', (s) => s.touch === '1' && s.gesture === 'DRAG');
-  await touch('touchEnd', []);
-  await want('finger up leaves touch mode', (s) => s.touch === '0' && s.mode === 'IDLE');
-  await touch('touchStart', [[300, 300], [500, 300]]);
-  await want('two fingers down', (s) => s.touch === '2');
-  for (let i = 1; i <= 8; i++) { await touch('touchMove', [[300 - i * 10, 300], [500 + i * 10, 300]]); await sleep(40); }
-  await want('two fingers apart is a pinch out', (s) => s.gesture === 'PINCH_OUT');
-  await touch('touchEnd', []);
-  await want('both fingers up', (s) => s.touch === '0');
-  await cdp('Emulation.setTouchEmulationEnabled', { enabled: false });
+    test('When an arrow key is pressed and released, Then it goes down and up', async () => {
+      await key('rawKeyDown', 'ArrowLeft', 'ArrowLeft', 37);
+      await sees((s) => s.arrows === '--L-');
+      await key('keyUp', 'ArrowLeft', 'ArrowLeft', 37);
+      await sees((s) => s.arrows === '----');
+    });
+    test('When space is pressed and released, Then it goes down and up', async () => {
+      await key('rawKeyDown', ' ', 'Space', 32);
+      await sees((s) => s.space === '1');
+      await key('keyUp', ' ', 'Space', 32);
+      await sees((s) => s.space === '0');
+    });
+    test('When the A key is tapped, Then the app reports raylib KEY_A', async () => {
+      await key('rawKeyDown', 'a', 'KeyA', 65);
+      await key('keyUp', 'a', 'KeyA', 65);
+      await sees((s) => s.key === '65');
+    });
+  });
 
-  const errors = t.errors();
-  if (errors.length) { failed++; console.log(`FAIL - ${label}no errors from the app or page\n       ` + errors.slice(0, 5).join('\n       ')); }
-}
+  // raylib wants a few frames of movement before it calls it a drag or pinch
+  describe('Given a touch screen', () => {
+    before(() => cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }));
+    after(() => cdp('Emulation.setTouchEmulationEnabled', { enabled: false }));
 
-await run(1);
-await run(2);
+    test('When one finger touches, Then the app is in touch mode with one point', async () => {
+      await touch('touchStart', [[300, 200]]);
+      await sees((s) => s.touch === '1' && s.mode === 'TOUCH');
+    });
+    test('When the finger slides, Then the gesture is a drag', async () => {
+      for (let i = 1; i <= 8; i++) { await touch('touchMove', [[300 + i * 10, 200 + i * 10]]); await sleep(40); }
+      await sees((s) => s.touch === '1' && s.gesture === 'DRAG');
+    });
+    test('When the finger lifts, Then the app leaves touch mode', async () => {
+      await touch('touchEnd', []);
+      await sees((s) => s.touch === '0' && s.mode === 'IDLE');
+    });
+    test('When two fingers touch, Then the app has two points', async () => {
+      await touch('touchStart', [[300, 300], [500, 300]]);
+      await sees((s) => s.touch === '2');
+    });
+    test('When the two fingers move apart, Then the gesture is a pinch out', async () => {
+      for (let i = 1; i <= 8; i++) { await touch('touchMove', [[300 - i * 10, 300], [500 + i * 10, 300]]); await sleep(40); }
+      await sees((s) => s.gesture === 'PINCH_OUT');
+    });
+    test('When both fingers lift at once, Then no point is left', async () => {
+      await touch('touchEnd', []);
+      await sees((s) => s.touch === '0');
+    });
+  });
 
-// kill, do not ask. waiting on the browser can hang after the last check
-t.close();
-console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
-process.exit(failed ? 1 : 0);
+  test('When the run ends, Then the app and the page reported no errors', () => {
+    assert.deepEqual(t.errors(), []);
+  });
+});

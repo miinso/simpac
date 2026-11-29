@@ -91,13 +91,8 @@ export async function open(argv) {
   return { cdp, lines, load, errors, close, die, extra };
 }
 
-// poll until pred() holds. prints one ok/FAIL line and returns whether it held
-export async function check(name, pred, onFail = () => '', timeout = 5000) {
-  const t0 = Date.now();
-  while (Date.now() - t0 < timeout) {
-    if (pred()) { console.log('ok   - ' + name); return true; }
-    await sleep(25);
-  }
-  console.log('FAIL - ' + name + onFail());
+// poll until pred() holds. false if it never did
+export async function until(pred, timeout = 5000) {
+  for (const t0 = Date.now(); Date.now() - t0 < timeout; await sleep(25)) if (pred()) return true;
   return false;
 }
