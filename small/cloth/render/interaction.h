@@ -101,7 +101,7 @@ inline void pick_particles(flecs::iter& it) {
     pick.pointer_pressed = IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
     pick.pointer_released = IsMouseButtonReleased(MOUSE_LEFT_BUTTON);
 
-    const Ray ray = GetMouseRay(mouse, graphics::get_raylib_camera_const());
+    const Ray ray = GetScreenToWorldRay(mouse, graphics::get_raylib_camera_const());
     float closest = std::numeric_limits<float>::max();
     flecs::entity hovered = flecs::entity::null();
 
@@ -227,7 +227,7 @@ inline void drag_particles_kinematic(flecs::iter& it) {
     detail::update_drag_plane_normal_from_camera(pick, cam);
 
     const Vector2 mouse = GetMousePosition();
-    const Ray ray = GetMouseRay(mouse, cam);
+    const Ray ray = GetScreenToWorldRay(mouse, cam);
     vec3f hit;
     // if cursor ray cannot hit drag plane this frame, keep last position
     if (!detail::ray_plane_intersection(ray, pick.drag_plane_point, pick.drag_plane_normal, hit)) return;
@@ -254,7 +254,7 @@ inline void drag_particles_spring(flecs::iter& it) {
     detail::update_drag_plane_normal_from_camera(pick, cam);
 
     const Vector2 mouse = GetMousePosition();
-    const Ray ray = GetMouseRay(mouse, cam);
+    const Ray ray = GetScreenToWorldRay(mouse, cam);
     vec3f hit;
     if (!detail::ray_plane_intersection(ray, pick.drag_plane_point, pick.drag_plane_normal, hit)) return;
 
@@ -322,7 +322,7 @@ inline void pick_triangles(flecs::iter& it) {
     pick.pointer_pressed = IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
     pick.pointer_released = IsMouseButtonReleased(MOUSE_LEFT_BUTTON);
 
-    const Ray ray = GetMouseRay(mouse, graphics::get_raylib_camera_const());
+    const Ray ray = GetScreenToWorldRay(mouse, graphics::get_raylib_camera_const());
     float closest = std::numeric_limits<float>::max();
     flecs::entity hovered = flecs::entity::null();
 
@@ -448,7 +448,7 @@ inline void drag_triangles_kinematic(flecs::iter& it) {
     detail::update_drag_plane_normal_from_camera(pick, cam);
 
     const Vector2 mouse = GetMousePosition();
-    const Ray ray = GetMouseRay(mouse, cam);
+    const Ray ray = GetScreenToWorldRay(mouse, cam);
     vec3f hit;
     if (!detail::ray_plane_intersection(ray, pick.drag_plane_point, pick.drag_plane_normal, hit)) return;
 
@@ -473,7 +473,7 @@ inline void drag_triangles_spring(flecs::iter& it) {
     detail::update_drag_plane_normal_from_camera(pick, cam);
 
     const Vector2 mouse = GetMousePosition();
-    const Ray ray = GetMouseRay(mouse, cam);
+    const Ray ray = GetScreenToWorldRay(mouse, cam);
     vec3f hit;
     if (!detail::ray_plane_intersection(ray, pick.drag_plane_point, pick.drag_plane_normal, hit)) return;
 
