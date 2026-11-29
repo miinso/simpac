@@ -32,16 +32,18 @@ const touch = (type, pts) =>
   cdp('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
 
 // steps in one block build on each other: a button stays down until released.
-// input goes in as css pixels. the app works in device pixels, so it reports css * dpr
-for (const dpr of [1, 2]) describe(`Given the app at device pixel ratio ${dpr}`, () => {
+// input goes in as css pixels. the app works in canvas pixels, so it reports
+// css * ratio. the last case is Simpac.vue on a desktop hidpi screen: the
+// device is 2x but the canvas stays 1x
+for (const [dpr, ratio] of [[1, 1], [2, 2], [2, 1]]) describe(`Given a ${dpr}x screen and a ${ratio}x canvas`, () => {
   const near = (s, x, y) => {
     const [mx, my] = s.mouse.split(',').map(Number);
-    return Math.abs(mx - x * dpr) <= dpr && Math.abs(my - y * dpr) <= dpr;
+    return Math.abs(mx - x * ratio) <= ratio && Math.abs(my - y * ratio) <= ratio;
   };
-  before(() => t.load(dpr));
+  before(() => t.load(dpr, ratio));
 
-  test('When it starts, Then the screen is the canvas in device pixels', () =>
-    sees((s) => s.screen === `${800 * dpr}x${600 * dpr}`, 15000));
+  test('When it starts, Then the screen is the canvas size in canvas pixels', () =>
+    sees((s) => s.screen === `${800 * ratio}x${600 * ratio}`, 15000));
 
   describe('Given a mouse', () => {
     test('When it moves, Then the app is in mouse mode at that position', async () => {

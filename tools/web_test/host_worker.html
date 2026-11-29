@@ -2,22 +2,31 @@
 <meta charset="utf-8">
 <title>web test: worker</title>
 <style>html, body { margin: 0 } canvas { display: block; width: 800px; height: 600px }</style>
-<canvas id="canvas"></canvas>
 <script type="module">
 import { SimpacWorker } from './bridge/index.js';
 
 // app in a worker behind the bridge: same wiring as Simpac.vue, minus vue.
-// backing store in device pixels
-const canvas = document.getElementById('canvas');
-const dpr = window.devicePixelRatio || 1;
-canvas.width = 800 * dpr;
-canvas.height = 600 * dpr;
-const worker = new SimpacWorker(canvas, 'main.wasm', 'main.js', {
-  allowContextMenu: true,
-  // Simpac.vue pushes the canvas size once the app is up. do the same
-  onReady: () => worker.call('_emscripten_resize', canvas.width, canvas.height).then(() => console.log('[host] ready')),
-  onLog: (text) => console.log('[app] ' + text),
-  onError: (message, detail) => console.log('[err] ' + message + ' ' + (detail || '')),
-});
-worker.start();
+// canvas pixels per css pixel. Simpac.vue picks its own, so tests can too
+const ratio = Number(new URLSearchParams(location.search).get('ratio')) || window.devicePixelRatio;
+let worker;
+
+// tests call these to restart the app, like a page mounting the component again.
+// a canvas handed to a worker cannot be taken back, so each start makes a new one
+window.start = () => {
+  const canvas = document.createElement('canvas');
+  canvas.id = 'canvas';
+  canvas.width = 800 * ratio;
+  canvas.height = 600 * ratio;
+  document.body.replaceChildren(canvas);
+  worker = new SimpacWorker(canvas, 'main.wasm', 'main.js', {
+    allowContextMenu: true,
+    // Simpac.vue pushes the canvas size once the app is up. do the same
+    onReady: () => worker.call('_emscripten_resize', canvas.width, canvas.height).then(() => console.log('[host] ready')),
+    onLog: (text) => console.log('[app] ' + text),
+    onError: (message, detail) => console.log('[err] ' + message + ' ' + (detail || '')),
+  });
+  worker.start();
+};
+window.stop = () => worker.terminate();
+window.start();
 </script>

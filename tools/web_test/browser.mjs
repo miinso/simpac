@@ -1,7 +1,7 @@
 // shared harness for browser tests: serves one wasm app behind a host page,
 // starts headless chrome, and hands back a cdp connection plus the page
 // console. tests load this by path (argv[2]); the rest of argv is theirs.
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -83,19 +83,51 @@ export async function open(argv) {
   await cdp('Runtime.enable');
   await cdp('Page.enable');
 
-  // (re)load the host page at a device pixel ratio and wait for the app
-  async function load(dpr = 1) {
+  // wait for the host page to say the app is up. returns the ms it took
+  async function ready(t0 = Date.now()) {
+    while (!lines.includes('[host] ready')) {
+      if (Date.now() - t0 > 20000) die('app never became ready\n' + lines.slice(-15).join('\n'));
+      await sleep(10);
+    }
+    return Date.now() - t0;
+  }
+
+  // (re)load the host page and wait for the app. dpr is the device pixel
+  // ratio, ratio is canvas pixels per css pixel. returns the load time in ms
+  async function load(dpr = 1, ratio = dpr) {
     lines.length = 0;
     await cdp('Emulation.setDeviceMetricsOverride', { width: 800, height: 600, deviceScaleFactor: dpr, mobile: false });
-    await cdp('Page.navigate', { url: origin + '/' });
-    for (let i = 0; i < 400 && !lines.includes('[host] ready'); i++) await sleep(50);
-    if (!lines.includes('[host] ready')) die('app never became ready\n' + lines.slice(-15).join('\n'));
+    const t0 = Date.now();
+    await cdp('Page.navigate', { url: `${origin}/?ratio=${ratio}` });
+    return ready(t0);
+  }
+
+  // run js in the page. a promise is awaited
+  const evaluate = async (expression) =>
+    (await cdp('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result.value;
+
+  // memory of the page's process in mb, as the os sees it. workers live in
+  // the same process. browser tools do not show worker memory; the os does
+  const browserWs = (await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).webSocketDebuggerUrl;
+  async function memory() {
+    const ws = new WebSocket(browserWs);
+    await new Promise((r) => ws.addEventListener('open', r));
+    ws.send(JSON.stringify({ id: 1, method: 'SystemInfo.getProcessInfo' }));
+    const reply = await new Promise((r) => ws.addEventListener('message', (ev) => r(JSON.parse(ev.data)), { once: true }));
+    ws.close();
+    const pid = reply.result.processInfo.find((p) => p.type === 'renderer').id;
+    if (process.platform === 'win32') {
+      // "name","pid","session","n","12,345 K"
+      const row = execFileSync('tasklist', ['/FI', `PID eq ${pid}`, '/FO', 'CSV', '/NH'], { encoding: 'utf8' });
+      return Number(row.trim().split('","')[4].replace(/[^0-9]/g, '')) / 1024;
+    }
+    return Number(execFileSync('ps', ['-o', 'rss=', '-p', String(pid)], { encoding: 'utf8' })) / 1024;
   }
 
   // lines the host page marks as errors, or uncaught page exceptions
   const errors = () => lines.filter((l) => l.startsWith('[err]') || l.startsWith('[exception]'));
 
-  return { cdp, lines, load, errors, close, die, extra };
+  return { cdp, lines, load, ready, evaluate, memory, errors, close, die, extra };
 }
 
 // poll until pred() holds. false if it never did
