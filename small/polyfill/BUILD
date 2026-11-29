@@ -5,6 +5,8 @@ load("//tools/web_test:web_test.bzl", "web_test")
 cc_binary(
     name = "main",
     srcs = ["main.cpp"],
+    # the files --embed-file reads. a sandboxed link cannot see them otherwise
+    additional_linker_inputs = ["//:resources"],
     copts = select({
         "@platforms//os:emscripten": ["-O2"],
         "//conditions:default": ["-O2"],
