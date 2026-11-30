@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796012128559,
+  "lastUpdate": 1796012398261,
   "repoUrl": "https://github.com/miinso/simpac",
   "entries": {
     "cloth-implicit-euler": [
@@ -1848,6 +1848,48 @@ window.BENCHMARK_DATA = {
             "value": 134.7776730855306,
             "unit": "ms/iter",
             "extra": "iterations: 15\ncpu: 134.7555475999999 ms\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "46559594+miinso@users.noreply.github.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "c16f501040732860aec01d15a819130244a44a29",
+          "message": "fix: bridge input, errors and stale wasm (#15)\n\n* fix: bridge input, errors and early shutdown\n\nA blur now reaches the window target so glfw lets go of held keys, a\nhidden tab releases every mouse button, and the canvas size is sent\nwith input off. A worker that fails to load or a command that throws is\nreported to the page, and an app shut down while loading stops once it\nis up.\n\n* refactor: drop unused emit_worker_event\n\nNothing calls it, and the bridge would report its message as unknown.\n\n* test: leave no chrome profile behind\n\nRemoving the profile right after the kill failed on windows while\nchrome's children still held it. launch() now also waits for the port\nfile to be written and for the page target to exist.\n\n* fix: keep an app's script and wasm as a pair\n\nThe page compiled the wasm once per tab while the worker fetched the\nscript fresh on every start, so a tab left open across a rebuild could\nrun a new script against old wasm. The page now fetches both together,\nkeeps them together, and sends the script text to the worker.\n\n* test: end the chrome tree before cleanup\n\nOn windows a plain kill left chrome's children holding the profile for\nseconds on a busy machine, and rmSync's own retries gave up at once.",
+          "timestamp": "2026-11-30T13:18:18+09:00",
+          "tree_id": "88fa629d9e0cb6aad4289d69bddc3cef1e2dc930",
+          "url": "https://github.com/miinso/simpac/commit/c16f501040732860aec01d15a819130244a44a29"
+        },
+        "date": 1796012397433,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_ClothImplicit/50/real_time",
+            "value": 6.099909216493041,
+            "unit": "ms/iter",
+            "extra": "iterations: 364\ncpu: 6.099408824175824 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/100/real_time",
+            "value": 29.62999408309524,
+            "unit": "ms/iter",
+            "extra": "iterations: 74\ncpu: 29.62745141891893 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/200/real_time",
+            "value": 130.8334916830063,
+            "unit": "ms/iter",
+            "extra": "iterations: 16\ncpu: 130.82749543749995 ms\nthreads: 1"
           }
         ]
       }
