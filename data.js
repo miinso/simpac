@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795951649467,
+  "lastUpdate": 1796012128559,
   "repoUrl": "https://github.com/miinso/simpac",
   "entries": {
     "cloth-implicit-euler": [
@@ -1806,6 +1806,48 @@ window.BENCHMARK_DATA = {
             "value": 96.64513848044656,
             "unit": "ms/iter",
             "extra": "iterations: 22\ncpu: 96.63954677272723 ms\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "minseo.park.cs@gmail.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "committer": {
+            "email": "minseo.park.cs@gmail.com",
+            "name": "Minseo Park",
+            "username": "miinso"
+          },
+          "distinct": true,
+          "id": "2accaf8aaed2abfbe5ec92f113256eb7a9306249",
+          "message": "test: end the chrome tree before cleanup\n\nOn windows a plain kill left chrome's children holding the profile for\nseconds on a busy machine, and rmSync's own retries gave up at once.",
+          "timestamp": "2026-11-30T12:14:07+09:00",
+          "tree_id": "88fa629d9e0cb6aad4289d69bddc3cef1e2dc930",
+          "url": "https://github.com/miinso/simpac/commit/2accaf8aaed2abfbe5ec92f113256eb7a9306249"
+        },
+        "date": 1796012128005,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_ClothImplicit/50/real_time",
+            "value": 6.599407287160302,
+            "unit": "ms/iter",
+            "extra": "iterations: 314\ncpu: 6.598234907643312 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/100/real_time",
+            "value": 30.035119661143128,
+            "unit": "ms/iter",
+            "extra": "iterations: 71\ncpu: 30.03226390140845 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ClothImplicit/200/real_time",
+            "value": 134.7776730855306,
+            "unit": "ms/iter",
+            "extra": "iterations: 15\ncpu: 134.7555475999999 ms\nthreads: 1"
           }
         ]
       }
