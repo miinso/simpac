@@ -77,8 +77,8 @@ describe('Given the app running in a worker', () => {
   });
 
   // the page holds the compiled module, so a restart does not compile again
-  test('When it has been restarted many times, Then the wasm was fetched once', () => {
-    assert.equal(t.hits['/main.wasm'], 1);
+  test('When it has been restarted many times, Then the script and the wasm were fetched once', () => {
+    assert.deepEqual([t.hits['/main.js'], t.hits['/main.wasm']], [1, 1]);
   });
 
   test('When it is restarted, Then it is ready again within 1 s', async (ctx) => {

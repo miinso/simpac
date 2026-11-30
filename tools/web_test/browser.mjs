@@ -10,6 +10,8 @@ import os from 'node:os';
 import path from 'node:path';
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// sleep that blocks the thread, for cleanup that runs right before an exit
+const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
 // poll until pred() holds. false if it never did
 export async function until(pred, timeout = 5000) {
@@ -50,8 +52,23 @@ export async function launch(chromePath) {
 
   let chrome, profile;
   const close = () => {
-    try { chrome?.kill(); } catch {}
-    try { fs.rmSync(profile, { recursive: true, force: true }); } catch {}
+    // on windows a plain kill ends the browser only. its children outlive it
+    // and hold the profile open, for seconds on a busy machine. end the tree
+    try {
+      if (process.platform === 'win32') execFileSync('taskkill', ['/pid', String(chrome.pid), '/t', '/f'], { stdio: 'ignore' });
+      else chrome.kill();
+    } catch {} // already gone
+    // the dying tree keeps the profile locked for up to a few seconds more.
+    // rmSync's own maxRetries gave up at once here, so the wait is spelled out
+    for (let left = 100; ; left--) {
+      try {
+        fs.rmSync(profile, { recursive: true, force: true });
+        break;
+      } catch (err) {
+        if (!left) { console.log(`warning: profile left behind at ${profile}: ${err.message}`); break; }
+        pause(100);
+      }
+    }
   };
   const die = (msg) => { console.log('FAIL: ' + msg); close(); process.exit(1); };
   // hard stop. a stuck browser must never hang the test
@@ -67,13 +84,19 @@ export async function launch(chromePath) {
   ], { stdio: 'ignore' });
   chrome.on('error', (e) => die('cannot start chrome: ' + e.message));
 
-  let port;
-  for (let i = 0; i < 100 && !port; i++) {
-    try { port = fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch { await sleep(100); }
-  }
+  // the port file exists before it is written, and the page comes a moment after the port
+  let port, page;
+  await until(() => {
+    try { port = fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch {}
+    return port;
+  }, 10000);
   if (!port) die('chrome did not open a debugging port');
-  const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
-  const ws = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl);
+  await until(async () => {
+    const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+    return page = targets.find((t) => t.type === 'page');
+  }, 10000);
+  if (!page) die('chrome did not open a page');
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener('open', r));
 
   const listeners = []; // called with every cdp event

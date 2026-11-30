@@ -41,8 +41,9 @@ export function splitTouch(type, touches, changed, target) {
   });
 }
 
-// post(type, payload) sends one message to the worker. returns detach()
-export function attachInput(canvas, post, { allowContextMenu = false } = {}, win = window) {
+// post(type, payload) sends one message to the worker. returns detach().
+// the size is always kept fresh. enableInput: false forwards no events
+export function attachInput(canvas, post, { enableInput = true, allowContextMenu = false } = {}, win = window) {
   const doc = win.document;
   const offs = [];
   const on = (target, type, handler, options) => {
@@ -61,9 +62,22 @@ export function attachInput(canvas, post, { allowContextMenu = false } = {}, win
       innerWidth: win.innerWidth, innerHeight: win.innerHeight,
     });
   };
+  sendSize();
+  // ResizeObserver fires after layout settles (orientation change, css resize)
+  if (win.ResizeObserver) {
+    const observer = new win.ResizeObserver(sendSize);
+    observer.observe(canvas);
+    offs.push(() => observer.disconnect());
+  }
+  on(win, 'resize', sendSize);
+  // capture: the page may scroll an inner container, not the window
+  on(doc, 'scroll', sendSize, { capture: true, passive: true });
+
+  const detach = () => { for (const off of offs) off(); };
+  if (!enableInput) return detach;
+
   const toCanvas = (data) => { sendSize(); post('input', { target: 'canvas', data }); };
   const toWindow = (data) => post('input', { target: 'window', data });
-  sendSize();
 
   // mouse. capture keeps move/up coming when a drag leaves the canvas.
   // mouse pointers only: capturing touch breaks browser gestures
@@ -99,26 +113,19 @@ export function attachInput(canvas, post, { allowContextMenu = false } = {}, win
 
   if (!allowContextMenu) on(canvas, 'contextmenu', (e) => e.preventDefault());
   on(canvas, 'focus', (e) => toCanvas(pick(e, [])));
-  on(canvas, 'blur', (e) => toCanvas(pick(e, [])));
+  // raylib hears blur on the canvas, glfw on window. glfw's handler lets go
+  // of every held key, whose keyup the unfocused canvas never hears
+  on(canvas, 'blur', (e) => { toCanvas(pick(e, [])); toWindow(pick(e, [])); });
 
-  // a tab switch can swallow the mouseup. send one so no button stays stuck
+  // a tab switch can swallow the mouseup. send one per button so none stays stuck
   on(doc, 'visibilitychange', () => {
     if (!doc.hidden) return;
-    const up = { type: 'mouseup' };
-    for (const p of mouseProps) up[p] = 0;
-    toCanvas(up);
+    for (const button of [0, 1, 2]) {
+      const up = { type: 'mouseup' };
+      for (const p of mouseProps) up[p] = 0;
+      toCanvas({ ...up, button });
+    }
   });
 
-  // keep the worker's rect fresh. ResizeObserver fires after layout settles
-  // (orientation change, css resize)
-  if (win.ResizeObserver) {
-    const observer = new win.ResizeObserver(sendSize);
-    observer.observe(canvas);
-    offs.push(() => observer.disconnect());
-  }
-  on(win, 'resize', sendSize);
-  // capture: the page may scroll an inner container, not the window
-  on(doc, 'scroll', sendSize, { capture: true, passive: true });
-
-  return () => { for (const off of offs) off(); };
+  return detach;
 }

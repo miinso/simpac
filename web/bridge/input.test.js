@@ -5,7 +5,7 @@ import { attachInput, copyTouches, mouseProps, pick, splitTouch } from './input.
 const finger = (identifier) => ({ identifier, pageX: identifier, pageY: 0, clientX: 0, clientY: 0, screenX: 0, screenY: 0 });
 
 // a canvas, a window and a document that are just event targets
-function page() {
+function page(options = {}) {
   const canvas = new EventTarget();
   Object.assign(canvas, {
     style: {}, clientWidth: 800, clientHeight: 600,
@@ -19,7 +19,7 @@ function page() {
   Object.assign(win, { scrollX: 1, scrollY: 2, devicePixelRatio: 2, innerWidth: 1000, innerHeight: 700 });
   win.document = Object.assign(new EventTarget(), { hidden: false });
   const posts = [];
-  const detach = attachInput(canvas, (type, payload) => posts.push({ type, payload }), {}, win);
+  const detach = attachInput(canvas, (type, payload) => posts.push({ type, payload }), options, win);
   const inputs = () => posts.filter((p) => p.type === 'input').map((p) => p.payload);
   return { canvas, win, posts, inputs, detach };
 }
@@ -122,14 +122,27 @@ test('When the context menu is asked for, Then it is blocked unless allowed', ()
   assert.equal(fire(open, 'contextmenu').defaultPrevented, false);
 });
 
-test('When the tab is hidden, Then a mouseup releases every button', () => {
+test('When the tab is hidden, Then every button gets its own mouseup', () => {
   const { win, inputs } = page();
   win.document.hidden = true;
   fire(win.document, 'visibilitychange');
-  const { target, data } = inputs()[0];
-  assert.equal(target, 'canvas');
-  assert.deepEqual(Object.keys(data), ['type', ...mouseProps]);
-  assert.deepEqual([data.type, data.button, data.buttons], ['mouseup', 0, 0]);
+  assert.deepEqual(inputs().map((i) => [i.target, i.data.type, i.data.button, i.data.buttons]),
+    [['canvas', 'mouseup', 0, 0], ['canvas', 'mouseup', 1, 0], ['canvas', 'mouseup', 2, 0]]);
+  assert.deepEqual(Object.keys(inputs()[0].data), ['type', ...mouseProps]);
+});
+
+test('When the canvas loses focus, Then both the canvas and the window target hear blur', () => {
+  const { canvas, inputs } = page();
+  fire(canvas, 'blur');
+  assert.deepEqual(inputs().map((i) => [i.target, i.data.type]), [['canvas', 'blur'], ['window', 'blur']]);
+});
+
+test('Given input turned off, When events fire, Then only sizes are sent', () => {
+  const { canvas, win, posts } = page({ enableInput: false });
+  fire(canvas, 'mousedown');
+  fire(canvas, 'keydown', { key: 'a' });
+  fire(win, 'resize');
+  assert.deepEqual(posts.map((p) => p.type), ['size', 'size']);
 });
 
 test('When the tab is shown again, Then nothing is sent', () => {
