@@ -6,6 +6,7 @@
 // page -> worker
 export const commands = [
   'init',     // { scriptUrl, hasWasm, canvas, exports, cwrap, moduleFactoryName, webglContextAttributes }
+  'script',   // the app script's text, fetched by the page. follows every init
   'wasm',     // the WebAssembly.Module the page compiled. follows an init with hasWasm
   'input',    // { target: 'canvas' | 'window', data: event fields }
   'size',     // { left, top, width, height, scrollX, scrollY, dpr, innerWidth, innerHeight }

@@ -17,17 +17,30 @@
 import { attachInput } from './input.js';
 import { route } from './protocol.js';
 
-// compiled wasm by url, held by the page. a worker that ends takes its
-// compiled code with it, so without this every restart compiles from cold.
-// with it, a restart or a second canvas of the same app reuses the code
-const compiled = new Map();
-function compile(url) {
-  if (!compiled.has(url)) {
-    const module = WebAssembly.compileStreaming(fetch(url));
-    module.catch(() => compiled.delete(url)); // let a later start try again
-    compiled.set(url, module);
+// an app's script text and compiled wasm, held by the page. a worker that ends
+// takes its compiled code with it, so without this every restart compiles from
+// cold. with it, a restart or a second canvas of the same app loads nothing.
+// the two are fetched together and kept as a pair: a script from one build
+// never meets the wasm of another, however long the tab stays open
+const loaded = new Map();
+function load(scriptUrl, wasmUrl) {
+  const key = `${scriptUrl} ${wasmUrl}`;
+  if (!loaded.has(key)) {
+    // no-cache = ask the server each page load, so a reload shows a new build
+    const get = (url) => fetch(url, { cache: 'no-cache' });
+    const app = {
+      script: get(scriptUrl).then((response) => {
+        if (!response.ok) throw new Error(`${scriptUrl}: http ${response.status}`);
+        return response.text();
+      }),
+      module: wasmUrl ? WebAssembly.compileStreaming(get(wasmUrl)) : null,
+    };
+    const evict = () => loaded.delete(key); // let a later start try again
+    app.script.catch(evict);
+    app.module?.catch(evict);
+    loaded.set(key, app);
   }
-  return compiled.get(url);
+  return loaded.get(key);
 }
 
 export class SimpacWorker {
@@ -86,23 +99,28 @@ export class SimpacWorker {
 
     const { exports, cwrap, moduleFactoryName, webglContextAttributes } = o;
     const worker = this.worker;
+    // the worker resolves urls against its own location, not the page's
+    const scriptUrl = new URL(this.scriptUrl, location.href).href;
+    const wasmUrl = this.wasmUrl && new URL(this.wasmUrl, location.href).href;
     worker.postMessage({
       type: 'init',
       payload: {
-        // the worker resolves urls against its own location, not the page's
-        scriptUrl: new URL(this.scriptUrl, location.href).href,
-        hasWasm: !!this.wasmUrl, // no wasm url = single-file build, wasm is in the script
+        scriptUrl,
+        hasWasm: !!wasmUrl, // no wasm url = single-file build, wasm is in the script
         canvas: offscreen,
         exports, cwrap, moduleFactoryName, webglContextAttributes,
       },
     }, [offscreen]);
-    // the wasm compiles here while the worker loads the script
-    if (this.wasmUrl) {
-      compile(new URL(this.wasmUrl, location.href).href).then(
-        (module) => worker.postMessage({ type: 'wasm', payload: module }),
-        (err) => o.onError('Failed to compile wasm', String(err)),
-      );
-    }
+    // both load here while the worker starts. each goes over as soon as it is in
+    const app = load(scriptUrl, wasmUrl);
+    app.script.then(
+      (text) => worker.postMessage({ type: 'script', payload: text }),
+      (err) => o.onError('Failed to load script', String(err)),
+    );
+    app.module?.then(
+      (module) => worker.postMessage({ type: 'wasm', payload: module }),
+      (err) => o.onError('Failed to compile wasm', String(err)),
+    );
 
     this._detachInput = attachInput(this.canvas, (type, payload) => this.worker?.postMessage({ type, payload }), o);
   }

@@ -5,13 +5,15 @@ import { makeCommands } from './app.js';
 
 // the worker side with a fake scope. script is what running the app script
 // does to the scope; sent collects every report
-function setup({ script = () => {}, ok = true } = {}) {
+function setup({ script = () => {} } = {}) {
   const sent = [];
-  const scope = { fetch: async () => ({ ok, status: 404, text: async () => 'app' }) };
-  const commands = makeCommands(scope, (type, payload) => sent.push([type, payload]), () => script(scope));
+  const scope = {};
+  const ran = [];
+  const commands = makeCommands(scope, (type, payload) => sent.push([type, payload]), (text) => { ran.push(text); script(scope); });
+  commands.script('app text'); // the page has the script by the time most tests start
   const init = (more = {}) => commands.init({ scriptUrl: 'http://site/app/main.js', canvas: {}, moduleFactoryName: 'createModule', ...more });
   const types = () => sent.map(([type]) => type);
-  return { scope, commands, sent, init, types };
+  return { scope, commands, sent, init, types, ran };
 }
 // an app whose factory hands back this module
 const app = (module) => (scope) => { scope.createModule = async () => module; };
@@ -44,11 +46,16 @@ test('When the app asks where a file is, Then it is next to the script', async (
   assert.equal(where, 'http://site/app/main.data');
 });
 
-test('When the script cannot be fetched, Then the page hears an error and no ready', async () => {
-  const { init, sent } = setup({ ok: false });
+test('When the page sends the script, Then exactly that text runs, named after its url', async () => {
+  const { init, ran } = setup({ script: app({}) });
   await init();
-  assert.equal(sent.length, 1);
-  assert.deepEqual([sent[0][0], sent[0][1].message], ['error', 'Failed to import script']);
+  assert.deepEqual(ran, ['app text\n//# sourceURL=http://site/app/main.js']);
+});
+
+test('When the script throws, Then the page hears an error and no ready', async () => {
+  const { init, sent } = setup({ script: () => { throw new Error('bad script'); } });
+  await init();
+  assert.deepEqual(sent, [['error', { message: 'Failed to run script', detail: 'Error: bad script' }]]);
 });
 
 test('When the factory fails, Then the page hears an error and no ready', async () => {

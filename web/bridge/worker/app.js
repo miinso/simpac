@@ -12,17 +12,11 @@ export function makeCommands(scope, send, run = runGlobal) {
   const dom = install(scope);
   const rpc = makeRpc(send);
 
-  // the compiled wasm, sent by the page once it has it
-  let gotWasm;
+  // the script text and the compiled wasm, sent by the page once it has them
+  let gotScript, gotWasm;
+  const script = new Promise((resolve) => { gotScript = resolve; });
   const wasm = new Promise((resolve) => { gotWasm = resolve; });
   let stopAsked = false;
-
-  // the app is a classic script and a module worker has no importScripts
-  async function loadScript(url) {
-    const response = await scope.fetch(url, { cache: 'no-store' });
-    if (!response.ok) throw new Error(`${url}: http ${response.status}`);
-    run((await response.text()) + '\n//# sourceURL=' + url);
-  }
 
   async function init({ scriptUrl, hasWasm, canvas, exports, cwrap, moduleFactoryName, webglContextAttributes }) {
     dom.setCanvas(canvas);
@@ -56,10 +50,11 @@ export function makeCommands(scope, send, run = runGlobal) {
     }
     scope.Module = config;
 
+    // the app is a classic script and a module worker has no importScripts
     try {
-      await loadScript(scriptUrl);
+      run((await script) + '\n//# sourceURL=' + scriptUrl);
     } catch (err) {
-      return send('error', { message: 'Failed to import script', detail: String(err) });
+      return send('error', { message: 'Failed to run script', detail: String(err) });
     }
 
     const factory = moduleFactoryName && scope[moduleFactoryName];
@@ -94,6 +89,7 @@ export function makeCommands(scope, send, run = runGlobal) {
 
   return {
     init,
+    script: (text) => gotScript(text),
     wasm: (module) => gotWasm(module),
     input: ({ target, data }) => dom.input(target, data),
     size: (rect) => dom.setSize(rect),
